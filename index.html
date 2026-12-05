@@ -818,7 +818,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-04 09:29</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-04 22:48</span>
         </div>
     </nav>
 
@@ -1005,7 +1005,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261204-1"></script>
+    <script src="rates.js?v=20261204-3"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1882,6 +1882,13 @@
             }
             if (company === '华海') {
                 note += '；全省禁保LSQM';
+                if (city === '鹤壁' && vehicleType === '非营运货车') {
+                    note += '；豫F双排座货车：单交同豫F旧车，交商共保20%+21%';
+                }
+                const huahai2027TruckCities = ['安阳', '鹤壁', '焦作', '济源'];
+                if (huahai2027TruckCities.indexOf(city) >= 0 && vehicleType.indexOf('货车') !== -1 && businessType === '新车') {
+                    note += '；新车仅支持交商共保，单交、单商均禁保';
+                }
             }
 
             // 恒邦备注
