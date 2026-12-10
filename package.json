@@ -23,7 +23,6 @@
   },
   "homepage": "https://github.com/yu-929/Car-insurance#readme",
   "dependencies": {
-    "better-sqlite3": "^13.0.3",
     "cors": "^2.8.6",
     "express": "^5.2.1"
   },

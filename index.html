@@ -204,104 +204,6 @@
             display: none;
         }
 
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.4);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal {
-            background: var(--color-bg);
-            border-radius: var(--radius-lg);
-            width: 100%;
-            max-width: 480px;
-            max-height: 80vh;
-            overflow-y: auto;
-            padding: 24px;
-        }
-
-        .modal h3 {
-            font-family: var(--font-display);
-            font-size: 20px;
-            font-weight: 600;
-            letter-spacing: -0.08px;
-            margin-bottom: 16px;
-        }
-
-        .modal-section {
-            margin-bottom: 20px;
-        }
-
-        .modal-section h4 {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--color-text-secondary);
-            margin-bottom: 8px;
-        }
-
-        .modal-section label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            margin-bottom: 6px;
-            cursor: pointer;
-        }
-
-        .modal-section input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px solid var(--color-hairline-soft);
-        }
-
-        .modal-btn {
-            padding: 8px 16px;
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            border: none;
-            transition: background 0.2s;
-        }
-
-        .modal-btn-secondary {
-            background: var(--color-bg-subtle);
-            color: var(--color-text);
-        }
-
-        .modal-btn-secondary:hover {
-            background: var(--color-border);
-        }
-
-        .modal-btn-primary {
-            background: var(--color-primary-cta);
-            color: white;
-        }
-
-        .modal-btn-primary:hover {
-            background: var(--color-primary-focus);
-        }
-
         .hero {
             padding: 80px 22px 56px;
             text-align: center;
@@ -660,42 +562,6 @@
             background: var(--color-note);
         }
 
-        .rate-updated-tag {
-            display: inline-block;
-            margin-top: 8px;
-            padding: 2px 8px;
-            font-size: 11px;
-            font-weight: 500;
-            line-height: 1.5;
-            color: var(--color-primary);
-            background: var(--color-tint-blue);
-            border-radius: 4px;
-        }
-
-        /* 备注正文用次级色，只有真正约束（禁保 / 扣减 / 禁保车损 / 出险门槛）单独标红 */
-        .result-note {
-            margin-top: 16px;
-            font-size: 14px;
-            line-height: 1.5;
-            color: var(--color-text-secondary);
-            font-weight: 400;
-            letter-spacing: -0.01em;
-        }
-
-        .result-note .note-label {
-            color: var(--color-text-tertiary);
-            font-weight: 400;
-        }
-
-        .note-list {
-            list-style: none;
-            margin: 8px 0 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
         .note-list li {
             margin: 0;
             position: relative;
@@ -821,29 +687,6 @@
             <span class="nav-updated" id="lastUpdated">最后更新：2026-12-09 09:34</span>
         </div>
     </nav>
-
-    <div class="modal-overlay" id="reportModal">
-        <div class="modal">
-            <h3>上报费率</h3>
-            <div class="modal-section">
-                <h4>请输入密码</h4>
-                <input type="password" id="reportPassword" placeholder="请输入密码" style="width:100%;padding:8px 12px;border:1px solid var(--color-border);border-radius:var(--radius-sm);font-size:14px;box-sizing:border-box;">
-            </div>
-            <div class="modal-section">
-                <h4>新费率</h4>
-                <input type="text" id="newRate" placeholder="请输入新费率" style="width:100%;padding:8px 12px;border:1px solid var(--color-border);border-radius:var(--radius-sm);font-size:14px;box-sizing:border-box;">
-            </div>
-            <div class="modal-section">
-                <h4>附加备注</h4>
-                <textarea id="reportNote" rows="3" placeholder="选填，与固定的非车备注并行展示" style="width:100%;padding:8px 12px;border:1px solid var(--color-border);border-radius:var(--radius-sm);font-size:14px;box-sizing:border-box;resize:vertical;"></textarea>
-            </div>
-            <div id="reportError" style="color:var(--color-error);font-size:13px;margin-top:8px;display:none;"></div>
-            <div class="modal-actions">
-                <button class="modal-btn modal-btn-secondary" id="reportCancel">取消</button>
-                <button class="modal-btn modal-btn-primary" id="reportSubmit">提交</button>
-            </div>
-        </div>
-    </div>
 
     <header class="hero">
         <h1>小钱车险政策查询</h1>
@@ -993,10 +836,8 @@
             <div class="result-highlight">
                 <span class="key">费率信息</span>
                 <div class="rate" id="resultRate"></div>
-                <span class="rate-updated-tag" id="rateUpdatedTag" style="display:none;">已更新</span>
             </div>
             <div class="result-note" id="resultNote"></div>
-            <div class="result-note" id="resultExtraNote" style="display:none; margin-top:8px;"></div>
             <div class="result-note" id="premiumNote" style="display:none; margin-top:8px; font-size:0.9em;"></div>
         </section>
     </main>
@@ -1142,114 +983,6 @@
                 selectEl.appendChild(option);
             });
         }
-
-        // 上报费率弹窗
-        const reportModal = document.getElementById('reportModal');
-        const reportPassword = document.getElementById('reportPassword');
-        const newRateInput = document.getElementById('newRate');
-        const reportNote = document.getElementById('reportNote');
-        const reportError = document.getElementById('reportError');
-        const reportCancel = document.getElementById('reportCancel');
-        const reportSubmit = document.getElementById('reportSubmit');
-
-        // 关闭上报弹窗并重置表单（取消/提交成功/点击遮罩三处共用）
-        function closeReportModal() {
-            reportModal.classList.remove('active');
-            reportPassword.value = '';
-            newRateInput.value = '';
-            reportNote.value = '';
-            reportError.style.display = 'none';
-        }
-        const REPORT_PASSWORD = '0929';
-
-        // 当前结果区展示的那一次查询。上报必须绑定这次查询，
-        // 而不是重新读表单——用户可能在看结果时又改了下拉但没重新查询
-        let currentQueryContext = null;
-
-        // 查询序号，用于防止并发查询时慢的旧请求覆盖新的查询结果
-        let querySequence = 0;
-
-        // 点击费率打开上报弹窗
-        document.getElementById('resultRate').addEventListener('click', function() {
-            const currentRate = this.textContent;
-            if (currentRate && currentRate !== '暂无数据') {
-                newRateInput.value = currentRate;
-                // 预填已有的附加备注。固定的非车备注不参与上报，
-                // 避免被用户改写后覆盖掉内置文案
-                reportNote.value = document.getElementById('resultExtraNote').dataset.note || '';
-                reportModal.classList.add('active');
-            }
-        });
-
-        reportCancel.addEventListener('click', function() {
-            closeReportModal();
-        });
-
-        reportSubmit.addEventListener('click', async function() {
-            if (reportPassword.value !== REPORT_PASSWORD) {
-                reportError.textContent = '密码错误，请重试';
-                reportError.style.display = 'block';
-                return;
-            }
-            if (!newRateInput.value.trim()) {
-                reportError.textContent = '请输入新费率';
-                reportError.style.display = 'block';
-                return;
-            }
-
-            // 获取当前查询条件（取结果区对应的那次查询，避免与改动后的表单错位）
-            if (!currentQueryContext) {
-                reportError.textContent = '请先查询费率后再上报';
-                reportError.style.display = 'block';
-                return;
-            }
-            const company = currentQueryContext.company;
-            const city = currentQueryContext.city;
-            const businessType = currentQueryContext.businessType;
-            const insuranceType = currentQueryContext.insuranceType;
-            const vehicleType = currentQueryContext.vehicleType;
-            const rateKey = currentQueryContext.rateKey;
-            const oldRate = document.getElementById('resultRate').textContent;
-
-            try {
-                const response = await fetch('/api/report-rate', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        company,
-                        city,
-                        vehicleType,
-                        businessType,
-                        insuranceType,
-                        rateKey,
-                        oldRate,
-                        newRate: newRateInput.value.trim(),
-                        note: reportNote.value.trim()
-                    })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('费率上报成功！');
-                    closeReportModal();
-                } else {
-                    reportError.textContent = result.error || '上报失败，请重试';
-                    reportError.style.display = 'block';
-                }
-            } catch (error) {
-                reportError.textContent = '网络错误，请检查服务器连接';
-                reportError.style.display = 'block';
-            }
-        });
-
-        reportModal.addEventListener('click', function(e) {
-            if (e.target === reportModal) {
-                closeReportModal();
-            }
-        });
 
         document.getElementById('insuranceCompany').addEventListener('change', function () {
             const company = this.value;
@@ -1470,10 +1203,9 @@
             updateYanzhaoUnderwriting();
         });
 
-        document.getElementById('insuranceForm').addEventListener('submit', async function (e) {
+        document.getElementById('insuranceForm').addEventListener('submit', function (e) {
             e.preventDefault();
 
-            const querySeq = ++querySequence;
             const insuranceCompany = document.getElementById('insuranceCompany').value;
             const city = document.getElementById('city').value;
             const businessType = document.getElementById('businessType').value;
@@ -1487,52 +1219,8 @@
             const rideInsurance = document.getElementById('rideInsurance').value;
 
             const rateInfo = getRateInfo(insuranceCompany, city, businessType, insuranceType, vehicleType, isTransfer, hasCarAccident, isPremiumVehicle, hasPersonnel, underwritingCondition, rideInsurance);
-
-            // 记录本次查询，供上报时精确绑定到同一格费率
-            currentQueryContext = {
-                company: insuranceCompany,
-                city: city,
-                businessType: businessType,
-                insuranceType: insuranceType,
-                vehicleType: vehicleType,
-                rateKey: rateInfo.rateKey || ''
-            };
-
-            // 从数据库获取已审核通过的最新费率与附加备注
-            // 固定的非车备注由 getRateInfo 生成，不可被上报内容覆盖；
-            // 上报备注一律作为附加信息与之并行展示
-            let displayRate = rateInfo.rate;
+            const displayRate = rateInfo.rate;
             const fixedNote = rateInfo.note;
-            let extraNote = '';
-            let isOverridden = false;
-            try {
-                const params = new URLSearchParams({
-                    company: insuranceCompany,
-                    city: city,
-                    vehicleType: vehicleType,
-                    businessType: businessType,
-                    insuranceType: insuranceType
-                });
-                if (rateInfo.rateKey) {
-                    params.set('rateKey', rateInfo.rateKey);
-                }
-                const response = await fetch('/api/latest-note?' + params.toString());
-                const data = await response.json();
-                // 若期间用户又发起了新查询，丢弃本次过期响应，避免覆盖新结果
-                if (querySeq !== querySequence) {
-                    return;
-                }
-                if (data.new_rate) {
-                    displayRate = data.new_rate;
-                    isOverridden = true;
-                }
-                if (data.note) {
-                    extraNote = data.note;
-                    isOverridden = true;
-                }
-            } catch (error) {
-                // 获取失败时使用内置费率与备注
-            }
 
             let items = [
                 ['投保公司', insuranceCompany],
@@ -1600,16 +1288,9 @@
             rateEl.textContent = displayRate;
             // 禁保结果加红色警示样式，与正常费率区分
             rateEl.classList.toggle('rate-ban', displayRate === '禁保');
-            const updatedTag = document.getElementById('rateUpdatedTag');
-            updatedTag.style.display = isOverridden ? 'inline-block' : 'none';
 
             // 固定的非车备注
             renderNoteList(document.getElementById('resultNote'), fixedNote, '备注信息：');
-
-            // 上报的附加备注，与固定备注并行展示
-            const extraNoteEl = document.getElementById('resultExtraNote');
-            renderNoteList(extraNoteEl, extraNote, '附加备注：');
-            extraNoteEl.style.display = extraNote ? 'block' : 'none';
 
             // 锦泰优质车型额外备注
             const premiumNote = document.getElementById('premiumNote');
