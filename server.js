@@ -9,6 +9,27 @@ const PORT = 3001;
 // 中间件
 app.use(cors());
 app.use(express.json());
+
+// 静态资源白名单：禁止公开访问后端源码/数据库/配置，防止信息泄露
+const BLOCKED_PATHS = [
+  /^\/server\.js$/,
+  /^\/rates\.db$/,
+  /^\/package(?:-lock)?\.json$/,
+  /^\/schema\.sql$/,
+  /^\/wrangler\.toml$/,
+  /^\/functions(?:\/|$)/,
+  /^\/db(?:\/|$)/,
+  /^\/node_modules(?:\/|$)/,
+  /^\/\.git(?:\/|$)/,
+  /^\/\.gitignore$/
+];
+app.use((req, res, next) => {
+  if (BLOCKED_PATHS.some((re) => re.test(req.path))) {
+    return res.status(403).json({ error: '禁止访问' });
+  }
+  next();
+});
+
 app.use(express.static(path.join(__dirname)));
 
 // 初始化数据库
