@@ -48,3 +48,12 @@ User instruction entries should follow this format:
   - 改完一个城市的费率后，必须同时打印其余城市同车型的值做对照，确认未误伤（燕赵各城费率高度雷同，盲替换极易串格）。
   - 替换燕赵数据块时用正则定位「车型键 + 常规车型子块 + 非常规车型子块」整体并断言旧值出现次数为 2，比按行文本替换安全。
   - 本地后端用 background terminal 跑 `node server.js`（端口 3001），接口联调完成后须把测试上报记录状态改为 rejected，避免污染查询结果。
+
+[Project Knowledge Summary]
+- Date: 2026-12-10
+- Context: Discovered by Agent while handling 部署方式与上报功能移除
+- Category: Operations & Deployment|Workflow & Collaboration
+- Instructions:
+  - 站点部署在 Cloudflare Pages，且绑定 GitHub 仓库（yu-929/Car-insurance）：每次 push 到 main 即自动构建部署，无需在本地跑 `wrangler`/`npm run deploy`，也无需任何 Cloudflare 凭证。
+  - 2026-12-10 已移除「费率上报」功能（前端弹窗 + server.js 全部 /api 路由 + functions/ + SQLite/D1 数据层）。当前站点是纯静态：费率全部来自 rates.js，无 /api 接口、无数据库、无鉴权写接口。
+  - 本地预览：`node server.js`（background terminal，端口 3001）只做静态托管，并用白名单屏蔽 server.js/package*.json/wrangler.toml/node_modules/.git（返回 403）。
