@@ -818,7 +818,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-10 13:30</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-09 09:34</span>
         </div>
     </nav>
 
@@ -868,13 +868,6 @@
                             <option value="紫金">紫金</option>
                             <option value="恒邦">恒邦</option>
                             <option value="国任">国任</option>
-                        </select>
-                    </div>
-                    <div class="field" id="policyYearField" style="display:none;">
-                        <label for="policyYear">起保年度</label>
-                        <select id="policyYear">
-                            <option value="2027" selected>2027年起保</option>
-                            <option value="2026">2026年起保</option>
                         </select>
                     </div>
                     <div class="field">
@@ -1012,7 +1005,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261209-7"></script>
+    <script src="rates.js?v=20261209-6"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1107,50 +1100,9 @@
             });
         }
 
-        // ============================================================
-        // 燕赵按起保年度分层：rates['燕赵']['2026'] / ['2027']
-        // 2026 年起保走旧政策，2027 年起保走新政策。
-        // 其他保司没有这一层，直接以城市为顶层。
-        // ============================================================
-        const YANZHAO_COMPANY = '燕赵';
-
-        // 当前选中的起保年度（燕赵专用）；非燕赵返回 null
-        function getSelectedPolicyYear(company) {
-            if (company !== YANZHAO_COMPANY) return null;
-            const el = typeof document !== 'undefined' && document.getElementById('policyYear');
-            return (el && el.value) || '2027';
-        }
-
-        // 该保司当前起保年度下的「城市→车型→车型层→险种」表
-        function getRateTable(company) {
-            const byYear = rates[company];
-            if (!byYear) return null;
-            const year = getSelectedPolicyYear(company);
-            return year ? (byYear[year] || null) : byYear;
-        }
-
-        // 静态展示用的「城市→车型集合」图：燕赵跨起保年度合并（两年度城市/车型一致）
-        function getCityTypeMap(name) {
-            const t = rates[name];
-            if (!t) return null;
-            if (name === YANZHAO_COMPANY) {
-                const merged = {};
-                Object.keys(t).forEach(function (year) {
-                    Object.keys(t[year]).forEach(function (ci) {
-                        if (!merged[ci]) merged[ci] = {};
-                        Object.keys(t[year][ci]).forEach(function (vt) {
-                            merged[ci][vt] = true;
-                        });
-                    });
-                });
-                return merged;
-            }
-            return t;
-        }
-
         // 该保司有费率数据的城市；传入 vehicleType 时进一步收窄到有该车型的城市
         function getAvailableCities(company, vehicleType) {
-            const byCity = getRateTable(company);
+            const byCity = rates[company];
             if (!byCity) return [];
             let cities = Object.keys(byCity);
             if (vehicleType) {
@@ -1161,7 +1113,7 @@
 
         // 该保司该城市有费率数据的车型；city 为空时返回该保司全部车型并集
         function getAvailableVehicleTypes(company, city) {
-            const byCity = getRateTable(company);
+            const byCity = rates[company];
             if (!byCity) return [];
             if (city && byCity[city]) {
                 return sortByDisplayOrder(Object.keys(byCity[city]), vehicleTypeDisplayOrder);
@@ -1307,8 +1259,6 @@
             const hasPersonnelField = document.getElementById('hasPersonnelField');
             const isPremiumVehicleField = document.getElementById('isPremiumVehicleField');
             const underwritingConditionField = document.getElementById('underwritingConditionField');
-            // 起保年度仅燕赵可见，其余保司默认隐藏
-            document.getElementById('policyYearField').style.display = 'none';
 
             if (company === '华海') {
                 rebuildSelectOptions(citySelect, getAvailableCities(company));
@@ -1355,7 +1305,6 @@
                 document.getElementById('tiananScoreField').style.display = 'none';
                 document.getElementById('rideInsuranceField').style.display = 'none';
             } else if (company === '燕赵') {
-                document.getElementById('policyYearField').style.display = 'block';
                 rebuildSelectOptions(citySelect, getAvailableCities(company));
                 rebuildSelectOptions(vehicleTypeSelect, getAvailableVehicleTypes(company));
                 // 强制重置为第一个选项（空值）
@@ -1403,21 +1352,6 @@
                 document.getElementById('tiananScoreField').style.display = 'none';
                 document.getElementById('rideInsuranceField').style.display = 'none';
             }
-        });
-
-        // 起保年度变化（燕赵）：重建城市/车型下拉（两个年度结构一致，此处兜底保持一致）
-        document.getElementById('policyYear').addEventListener('change', function () {
-            const company = document.getElementById('insuranceCompany').value;
-            if (company !== YANZHAO_COMPANY) return;
-            const citySelect = document.getElementById('city');
-            const vehicleTypeSelect = document.getElementById('vehicleType');
-            rebuildSelectOptions(citySelect, getAvailableCities(company));
-            rebuildSelectOptions(vehicleTypeSelect, getAvailableVehicleTypes(company));
-            citySelect.selectedIndex = 0;
-            vehicleTypeSelect.selectedIndex = 0;
-            document.getElementById('businessType').value = '转保';
-            document.getElementById('underwritingCondition').selectedIndex = 0;
-            updateYanzhaoUnderwriting();
         });
 
         // 车辆类型变化时控制是否含人员和是否优质车型字段
@@ -1719,20 +1653,17 @@
                     }
                 }
             } else if (company === '燕赵') {
-                // 燕赵按起保年度分层，路径多一层年份
-                const year = getSelectedPolicyYear(company);
-                const byYear = getRateTable(company);
                 if (vehicleType === '非营运客车') {
                     // 仅部分城市区分承保条件，其余城市固定走常规车型
                     path = YANZHAO_UNDERWRITING_CITIES.indexOf(city) >= 0
-                        ? [company, year, city, vehicleType, underwritingCondition || '常规车型']
-                        : [company, year, city, vehicleType, '常规车型'];
+                        ? [company, city, vehicleType, underwritingCondition || '常规车型']
+                        : [company, city, vehicleType, '常规车型'];
                 } else {
                     // 其他车型不区分承保条件；数据仍带常规车型层时下沉一层
-                    const node = byYear && byYear[city] && byYear[city][vehicleType];
+                    const node = rates[company] && rates[company][city] && rates[company][city][vehicleType];
                     path = (node && node['常规车型'])
-                        ? [company, year, city, vehicleType, '常规车型']
-                        : [company, year, city, vehicleType];
+                        ? [company, city, vehicleType, '常规车型']
+                        : [company, city, vehicleType];
                 }
             } else if (company === '申能') {
                 // 申能：仅郑州；过户按转保档走；费率按天安标费档位分层（30分以下禁保不在此列）
@@ -2070,7 +2001,7 @@
                 .map(function (opt) { return opt.value; })
                 .filter(function (v) { return v; });
             const available = order.filter(function (name) {
-                const cities = getCityTypeMap(name);
+                const cities = rates[name];
                 return cities && Object.keys(cities).length > 0;
             });
             if (!available.length) {
@@ -2099,13 +2030,12 @@
             });
 
             available.forEach(function (name) {
-                const cityTypeMap = getCityTypeMap(name);
-                const cityCount = Object.keys(cityTypeMap).length;
+                const cityCount = Object.keys(rates[name]).length;
 
                 // 公司级类别并集
                 const coCat = { ker: false, huo: false, te: false };
-                Object.keys(cityTypeMap).forEach(function (ci) {
-                    Object.keys(cityTypeMap[ci]).forEach(function (vt) {
+                Object.keys(rates[name]).forEach(function (ci) {
+                    Object.keys(rates[name][ci]).forEach(function (vt) {
                         coCat[vehicleCategory(vt)] = true;
                     });
                 });
@@ -2113,9 +2043,9 @@
 
                 // 城市级类别，用于标注差异城市
                 const cityCat = {};
-                Object.keys(cityTypeMap).forEach(function (ci) {
+                Object.keys(rates[name]).forEach(function (ci) {
                     const c = { ker: false, huo: false, te: false };
-                    Object.keys(cityTypeMap[ci]).forEach(function (vt) {
+                    Object.keys(rates[name][ci]).forEach(function (vt) {
                         c[vehicleCategory(vt)] = true;
                     });
                     cityCat[ci] = c;
@@ -2140,7 +2070,7 @@
 
                     chip.classList.add('active');
                     // 该保司可出城市按统一顺序展示
-                    const cities = sortByDisplayOrder(Object.keys(cityTypeMap), cityDisplayOrder);
+                    const cities = sortByDisplayOrder(Object.keys(rates[name]), cityDisplayOrder);
                     // 有与该保司整体类别不同的城市单独标注
                     const diffCities = cities.filter(function (ci) {
                         const c = cityCat[ci];
