@@ -708,7 +708,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-14 09:00</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-14 16:35</span>
         </div>
     </nav>
 
@@ -729,6 +729,7 @@
                             <option value="">请选择投保公司</option>
                             <option value="华海" selected>华海</option>
                             <option value="燕赵">燕赵</option>
+                            <option value="燕赵B">燕赵B</option>
                             <option value="锦泰">锦泰</option>
                             <option value="利宝">利宝</option>
                             <option value="申能">申能</option>
@@ -870,7 +871,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261214-1"></script>
+    <script src="rates.js?v=20261214-2"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1061,7 +1062,7 @@
                 document.getElementById('businessTypeField').style.display = 'none';
                 document.getElementById('tiananScoreField').style.display = 'none';
                 document.getElementById('rideInsuranceField').style.display = 'none';
-            } else if (company === '燕赵') {
+            } else if (company === '燕赵' || company === '燕赵B') {
                 rebuildSelectOptions(citySelect, getAvailableCities(company));
                 rebuildSelectOptions(vehicleTypeSelect, getAvailableVehicleTypes(company));
                 // 强制重置为第一个选项（空值）
@@ -1149,25 +1150,28 @@
             }
             
             // 燕赵：所有车辆类型都不显示是否过户字段
-            if (company === '燕赵') {
+            if (company === '燕赵' || company === '燕赵B') {
                 document.getElementById('isTransferField').style.display = 'none';
                 updateYanzhaoUnderwriting();
             }
         });
 
-        // 燕赵承保条件字段的显隐与默认值
+        // 燕赵/燕赵B 承保条件字段的显隐与默认值
         // 仅 非营运客车 且城市在允许列表内时显示；业务类型为新车时自动选非常规车型
         function updateYanzhaoUnderwriting() {
             const company = document.getElementById('insuranceCompany').value;
             const underwritingConditionField = document.getElementById('underwritingConditionField');
             const underwritingCondition = document.getElementById('underwritingCondition');
 
-            if (company !== '燕赵') return;
+            if (company !== '燕赵' && company !== '燕赵B') return;
 
             const city = document.getElementById('city').value;
             const vehicleType = document.getElementById('vehicleType').value;
             const businessType = document.getElementById('businessType').value;
-            const yanzhaoCitiesWithUnderwriting = ['郑州', '焦作', '商丘', '许昌', '平顶山', '漯河', '新乡', '驻马店'];
+            // 燕赵B 私家车：郑州/驻马店/新乡/平顶山/漯河/濮阳/许昌/商丘/开封/洛阳/三门峡 均分常规/非常规
+            const yanzhaoCitiesWithUnderwriting = company === '燕赵B'
+                ? ['郑州', '驻马店', '新乡', '平顶山', '漯河', '濮阳', '许昌', '商丘', '开封', '洛阳', '三门峡']
+                : ['郑州', '焦作', '商丘', '许昌', '平顶山', '漯河', '新乡', '驻马店'];
             const shouldShow = vehicleType === '非营运客车' && yanzhaoCitiesWithUnderwriting.includes(city);
 
             if (shouldShow) {
@@ -1375,6 +1379,21 @@
                         ? [company, city, vehicleType, '常规车型']
                         : [company, city, vehicleType];
                 }
+            } else if (company === '燕赵B') {
+                if (vehicleType === '非营运客车') {
+                    // 燕赵B 私家车：承保城市均分常规/非常规
+                    const uw = underwritingCondition || '常规车型';
+                    const uwNode = rates[company] && rates[company][city] && rates[company][city][vehicleType] && rates[company][city][vehicleType][uw];
+                    path = (uwNode && uwNode['续保'])
+                        ? [company, city, vehicleType, uw, businessType === '续保' ? '续保' : '非续保']
+                        : [company, city, vehicleType, uw];
+                } else {
+                    // 其他车型不区分承保条件；数据仍带常规车型层时下沉一层
+                    const node = rates[company] && rates[company][city] && rates[company][city][vehicleType];
+                    path = (node && node['常规车型'])
+                        ? [company, city, vehicleType, '常规车型']
+                        : [company, city, vehicleType];
+                }
             } else if (company === '申能') {
                 // 申能：仅郑州；过户按转保档走；费率按天安标费档位分层（30分以下禁保不在此列）
                 const tiananEl = typeof document !== 'undefined' && document.getElementById('tiananScore');
@@ -1569,6 +1588,10 @@
                     } else {
                         note += '；洛阳个代工号出单，商业险政策较专代政策降1%，交强不变';
                     }
+                }
+            } else if (company === '燕赵B') {
+                if (vehicleType === '非营运货车 | 1吨以下') {
+                    note += '；多用途货车/双排座货车：单交 3%，单商 3%，交商 7%+7%';
                 }
             } else if (vehicleType === '营运货车') {
                 if (city === '洛阳') {
