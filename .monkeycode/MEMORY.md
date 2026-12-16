@@ -57,3 +57,11 @@ User instruction entries should follow this format:
   - 站点部署在 Cloudflare Pages，且绑定 GitHub 仓库（yu-929/Car-insurance）：每次 push 到 main 即自动构建部署，无需在本地跑 `wrangler`/`npm run deploy`，也无需任何 Cloudflare 凭证。
   - 2026-12-10 已移除「费率上报」功能（前端弹窗 + server.js 全部 /api 路由 + functions/ + SQLite/D1 数据层）。当前站点是纯静态：费率全部来自 rates.js，无 /api 接口、无数据库、无鉴权写接口。
   - 本地预览：`node server.js`（background terminal，端口 3001）只做静态托管，并用白名单屏蔽 server.js/package*.json/wrangler.toml/node_modules/.git（返回 403）。
+
+[Project Knowledge Summary]
+- Date: 2026-12-16
+- Context: Discovered by Agent while handling 华海豫G货车费率调整
+- Category: Operations & Deployment|Workflow & Collaboration
+- Instructions:
+  - 用户以河南车牌前缀（豫+字母）指代城市，代码中城市名均为全称，需按下述映射翻译后再改数据：豫A=郑州、豫G=焦作、豫E=安阳、豫F=鹤壁、豫B=开封、豫N=商丘、豫D=濮阳、豫C=洛阳、豫K=南阳、豫P=周口、豫Q=驻马店、豫R=信阳、豫S=三门峡、豫U=济源、豫L=漯河、豫M=许昌、豫V=平顶山。
+  - 用户报告费率格式「单交强/单商业/交商共保」用斜杠分隔（如 12/20+20/20 表示 单交12%、单商20%、交商20%+20%）；「续保都加1」指续保三个字段各+1，仅改转保/续保，新车/过户不涉及。
