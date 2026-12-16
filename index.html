@@ -708,7 +708,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-16 16:46</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-16 22:08</span>
         </div>
     </nav>
 
@@ -871,7 +871,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261216-10"></script>
+    <script src="rates.js?v=20261216-11"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1595,7 +1595,7 @@
                 }
             } else if (vehicleType === '营运货车') {
                 if (city === '洛阳') {
-                    note = '无返回以外情况及1-5档交商共保交强17（续保18）；非车险费用：380元、580元、880元，费率20%；50元以下30%，50元以上45%';
+                    note = '无返回交商共保交强18（续保19）、无返回以外情况及1-5档交商共保交强13（续保14）；非车险费用：380元、580元、880元，费率20%；50元以下30%，50元以上45%';
                 } else {
                     note = '非车险费用：380元、580元、880元，费率20%；50元以下30%，50元以上45%';
                 }
@@ -1624,7 +1624,7 @@
                 }
                 const huahai2027TruckCities = ['安阳', '鹤壁', '焦作', '济源'];
                 if (huahai2027TruckCities.indexOf(city) >= 0 && vehicleType.indexOf('货车') !== -1 && businessType === '新车') {
-                    note += '；新车仅支持交商共保，单交、单商均禁保';
+                    note += (city === '鹤壁' ? '；新车仅支持交商共保，单交、单商均禁保' : '；新车禁保单交');
                 }
             }
 
