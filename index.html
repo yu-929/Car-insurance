@@ -626,6 +626,50 @@
             background: var(--color-highlight);
         }
 
+        .tuan-ref {
+            margin-top: 28px;
+            background: var(--color-bg);
+            border-radius: var(--radius-lg);
+            padding: 26px 30px;
+            box-shadow: var(--shadow-product);
+        }
+
+        .tuan-ref h2 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.009em;
+            margin-bottom: 16px;
+        }
+
+        .tuan-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92em;
+        }
+
+        .tuan-table th,
+        .tuan-table td {
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--color-divider-medium);
+        }
+
+        .tuan-table th {
+            color: var(--color-text-secondary);
+            font-weight: 600;
+        }
+
+        .tuan-table td.tuan-no {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            color: var(--color-highlight);
+            font-weight: 700;
+        }
+
+        .tuan-table td.tuan-none {
+            color: var(--color-text-tertiary);
+        }
+
         .footer {
             border-top: 1px solid var(--color-border);
             padding: 28px 22px;
@@ -721,7 +765,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 14:44</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 15:13</span>
         </div>
     </nav>
 
@@ -868,6 +912,11 @@
             </form>
         </section>
 
+        <section class="tuan-ref" id="tuanRef" style="display:none;">
+            <h2 id="tuanRefTitle">团单号参考</h2>
+            <div id="tuanRefBody"></div>
+        </section>
+
         <section class="result" id="resultSection">
             <h2>查询结果</h2>
             <div class="result-list" id="resultList"></div>
@@ -884,7 +933,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261217-2"></script>
+    <script src="rates.js?v=20261217-3"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1024,6 +1073,7 @@
 
         document.getElementById('insuranceCompany').addEventListener('change', function () {
             const company = this.value;
+            renderTuanRef(company);
             const citySelect = document.getElementById('city');
             const vehicleTypeSelect = document.getElementById('vehicleType');
             const hasCarAccidentField = document.getElementById('hasCarAccidentField');
@@ -1218,6 +1268,7 @@
             // 默认投保公司为华海，城市为商丘
             const defaultCompany = availableCompanies.indexOf('华海') >= 0 ? '华海' : (availableCompanies[0] || '');
             companySelect.value = defaultCompany;
+            renderTuanRef(defaultCompany);
             if (!defaultCompany) return;
 
             const cities = getAvailableCities(defaultCompany);
@@ -1463,6 +1514,38 @@
             return { rate: node };
         }
 
+        // 华海团单号数据：普通货车(旧车适用，许昌营运货车含新车) + 临时货车
+        const HUAHAI_TUAN_DATA = {
+            byType: {
+                '非营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '开封': '2026104100016', '焦作': '2026104100014', '新乡': '2026104100015', '洛阳': '2026104100012', '平顶山': '2026104100012', '商丘': '2026104100012', '许昌': '2026104100012' },
+                '营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '新乡': '2026104100015', '洛阳': '2026104100012', '平顶山': '2026104100012', '商丘': '2026104100012', '许昌': '2026104100012' }
+            },
+            tmpTruck: { '平顶山': '2026104100012', '洛阳': '2026104100017', '商丘': '2026104100018' }
+        };
+
+        // 渲染华海团单号参考表（选择华海时展示在查询条件下方）
+        function renderTuanRef(company) {
+            const panel = document.getElementById('tuanRef');
+            if (company !== '华海') {
+                panel.style.display = 'none';
+                return;
+            }
+            const cities = ['郑州', '南阳', '新乡', '洛阳', '安阳', '鹤壁', '开封', '商丘', '平顶山', '许昌', '济源', '焦作'];
+            const nf = HUAHAI_TUAN_DATA.byType['非营运货车'];
+            const yy = HUAHAI_TUAN_DATA.byType['营运货车'];
+            const tmp = HUAHAI_TUAN_DATA.tmpTruck;
+            const rows = cities.map(function (c) {
+                const t = function (v) { return v ? '<td class="tuan-no">' + v + '</td>' : '<td class="tuan-none">—</td>'; };
+                return '<tr><td>' + c + '</td>' + t(nf[c]) + t(yy[c]) + t(tmp[c]) + '</tr>';
+            }).join('');
+            document.getElementById('tuanRefTitle').textContent = '华海团单号参考（12.17政策）';
+            document.getElementById('tuanRefBody').innerHTML =
+                '<table class="tuan-table"><thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th><th>临时货车</th></tr></thead><tbody>' +
+                rows + '</tbody></table>' +
+                '<div style="margin-top:10px;font-size:0.85em;color:var(--color-text-secondary);">注：普通货车团单号适用旧车（转保/续保），许昌营运货车含新车；临时货车团单号适用各业务类型；郑州/南阳/济源无团单号。</div>';
+            panel.style.display = 'block';
+        }
+
         function getRateInfo(company, city, businessType, insuranceType, vehicleType, isTransfer, hasCarAccident, isPremiumVehicle, hasPersonnel, underwritingCondition, rideInsurance) {
 
             let note = '';
@@ -1640,11 +1723,7 @@
                     note += (city === '鹤壁' ? '；新车仅支持交商共保，单交、单商均禁保' : '；新车禁保单交');
                 }
                 // 团单号：0-1吨非营运货车 / 0-2吨营运货车，旧车适用（许昌营运货车含新车）
-                const huahaiTuanByType = {
-                    '非营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '开封': '2026104100016', '焦作': '2026104100014', '新乡': '2026104100015', '洛阳': '2026104100012', '平顶山': '2026104100012', '商丘': '2026104100012', '许昌': '2026104100012' },
-                    '营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '新乡': '2026104100015', '洛阳': '2026104100012', '平顶山': '2026104100012', '商丘': '2026104100012', '许昌': '2026104100012' }
-                };
-                const huahaiTuanMap = huahaiTuanByType[vehicleType];
+                const huahaiTuanMap = HUAHAI_TUAN_DATA.byType[vehicleType];
                 if (huahaiTuanMap) {
                     const huahaiTuanNo = huahaiTuanMap[city];
                     const huahaiIsOldCar = businessType === '转保' || businessType === '续保';
@@ -1654,9 +1733,8 @@
                     }
                 }
                 // 临时货车团单号
-                const huahaiTmpTruckTuan = { '平顶山': '2026104100012', '洛阳': '2026104100017', '商丘': '2026104100018' };
-                if (vehicleType.indexOf('货车') !== -1 && huahaiTmpTruckTuan[city]) {
-                    note += '；临时货车团单号：' + huahaiTmpTruckTuan[city];
+                if (vehicleType.indexOf('货车') !== -1 && HUAHAI_TUAN_DATA.tmpTruck[city]) {
+                    note += '；临时货车团单号：' + HUAHAI_TUAN_DATA.tmpTruck[city];
                 }
             }
 
