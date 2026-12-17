@@ -630,7 +630,7 @@
             margin-top: 28px;
             background: var(--color-bg);
             border-radius: var(--radius-lg);
-            padding: 26px 30px;
+            padding: 26px 30px 24px;
             box-shadow: var(--shadow-product);
         }
 
@@ -645,34 +645,112 @@
         .tuan-table-wrap {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+            border-radius: var(--radius-md);
         }
 
         .tuan-table {
             width: 100%;
-            border-collapse: collapse;
-            font-size: 0.92em;
+            max-width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
         }
 
-        .tuan-table th,
-        .tuan-table td {
-            text-align: left;
-            padding: 8px 12px;
-            border-bottom: 1px solid var(--color-divider-medium);
+        .tuan-table th:first-child,
+        .tuan-table td:first-child {
+            width: 24%;
         }
 
         .tuan-table th {
-            color: var(--color-text-secondary);
+            padding: 9px 14px;
+            font-size: 12px;
             font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--color-text-secondary);
+            text-align: right;
+            white-space: nowrap;
+            background: var(--color-bg-subtle);
+        }
+
+        .tuan-table th:first-child {
+            text-align: left;
+            border-radius: var(--radius-md) 0 0 var(--radius-md);
+        }
+
+        .tuan-table th:last-child {
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+
+        .tuan-table td {
+            padding: 10px 14px;
+            text-align: right;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--color-divider-soft);
+        }
+
+        .tuan-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tuan-table tbody tr:nth-child(even) td {
+            background: var(--color-surface-pearl);
+        }
+
+        .tuan-table tbody tr:hover td {
+            background: var(--color-bg-subtle);
+        }
+
+        .tuan-table td:first-child {
+            text-align: left;
+            font-weight: 600;
+            color: var(--color-text);
+            letter-spacing: -0.01em;
         }
 
         .tuan-table td.tuan-no {
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
             color: var(--color-highlight);
-            font-weight: 700;
         }
 
         .tuan-table td.tuan-none {
             color: var(--color-text-tertiary);
+            font-weight: 400;
+        }
+
+        .tuan-note {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 12px 16px;
+            background: var(--color-bg-subtle);
+            border-radius: var(--radius-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12px;
+            line-height: 1.55;
+            color: var(--color-text-secondary);
+            letter-spacing: -0.01em;
+        }
+
+        .tuan-note li {
+            position: relative;
+            padding-left: 12px;
+        }
+
+        .tuan-note li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.62em;
+            width: 3px;
+            height: 3px;
+            border-radius: var(--radius-pill);
+            background: var(--color-border);
         }
 
         .footer {
@@ -750,21 +828,48 @@
             }
 
             .tuan-ref {
-                padding: 22px 18px;
+                padding: 20px 16px 18px;
             }
 
             .tuan-ref h2 {
                 font-size: 18px;
+                margin-bottom: 12px;
             }
 
             .tuan-table {
-                min-width: 320px;
-                font-size: 0.82em;
+                min-width: 0;
+                font-size: 12px;
             }
 
-            .tuan-table th,
+            .tuan-table th:first-child,
+            .tuan-table td:first-child {
+                width: 22%;
+            }
+
+            .tuan-table th {
+                padding: 8px 8px;
+                font-size: 11px;
+                letter-spacing: 0.01em;
+            }
+
             .tuan-table td {
-                padding: 6px 8px;
+                padding: 9px 6px;
+            }
+
+            .tuan-table th {
+                padding: 8px 6px;
+            }
+
+            .tuan-table td.tuan-no {
+                font-size: 10.5px;
+                letter-spacing: 0;
+            }
+
+            .tuan-note {
+                margin-top: 12px;
+                padding: 10px 12px;
+                font-size: 11px;
+                gap: 4px;
             }
         }
     </style>
@@ -788,7 +893,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-18 07:44</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-18 07:47</span>
         </div>
     </nav>
 
@@ -1566,9 +1671,16 @@
             }).join('');
             document.getElementById('tuanRefTitle').textContent = '华海团单号参考（12.17政策）';
             document.getElementById('tuanRefBody').innerHTML =
-                '<div class="tuan-table-wrap"><table class="tuan-table"><thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th></tr></thead><tbody>' +
-                rows + '</tbody></table></div>' +
-                '<div style="margin-top:10px;font-size:0.85em;color:var(--color-text-secondary);">注：平顶山/洛阳/商丘按最新团单号执行（原普通货车团单号已停用）；其余城市普通货车团单号适用旧车（转保/续保），许昌营运货车含新车；郑州/南阳/济源无团单号。</div>';
+                '<div class="tuan-table-wrap"><table class="tuan-table">' +
+                    '<thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th></tr></thead>' +
+                    '<tbody>' + rows + '</tbody>' +
+                '</table></div>' +
+                '<ul class="tuan-note">' +
+                    '<li>平顶山 / 洛阳 / 商丘：按最新团单号执行，原普通货车团单号已停用</li>' +
+                    '<li>其余城市：普通货车团单号仅适用旧车（转保 / 续保）</li>' +
+                    '<li>许昌：营运货车团单号含新车</li>' +
+                    '<li>郑州 / 南阳 / 济源：无团单号</li>' +
+                '</ul>';
             panel.style.display = 'block';
         }
 
