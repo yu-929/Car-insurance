@@ -721,7 +721,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 06:54</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 14:44</span>
         </div>
     </nav>
 
@@ -884,7 +884,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261217-1"></script>
+    <script src="rates.js?v=20261217-2"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1652,6 +1652,11 @@
                     if (huahaiTuanNo && (huahaiIsOldCar || huahaiXuchangNewTruck)) {
                         note += '；团单号：' + huahaiTuanNo;
                     }
+                }
+                // 临时货车团单号
+                const huahaiTmpTruckTuan = { '平顶山': '2026104100012', '洛阳': '2026104100017', '商丘': '2026104100018' };
+                if (vehicleType.indexOf('货车') !== -1 && huahaiTmpTruckTuan[city]) {
+                    note += '；临时货车团单号：' + huahaiTmpTruckTuan[city];
                 }
             }
 
