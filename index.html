@@ -642,6 +642,11 @@
             margin-bottom: 16px;
         }
 
+        .tuan-table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
         .tuan-table {
             width: 100%;
             border-collapse: collapse;
@@ -743,6 +748,24 @@
             .result-item .val {
                 text-align: left;
             }
+
+            .tuan-ref {
+                padding: 22px 18px;
+            }
+
+            .tuan-ref h2 {
+                font-size: 18px;
+            }
+
+            .tuan-table {
+                min-width: 320px;
+                font-size: 0.82em;
+            }
+
+            .tuan-table th,
+            .tuan-table td {
+                padding: 6px 8px;
+            }
         }
     </style>
 </head>
@@ -765,7 +788,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 15:35</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 17:39</span>
         </div>
     </nav>
 
@@ -933,7 +956,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261217-4"></script>
+    <script src="rates.js?v=20261217-5"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1542,8 +1565,8 @@
             }).join('');
             document.getElementById('tuanRefTitle').textContent = '华海团单号参考（12.17政策）';
             document.getElementById('tuanRefBody').innerHTML =
-                '<table class="tuan-table"><thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th><th>临时货车</th></tr></thead><tbody>' +
-                rows + '</tbody></table>' +
+                '<div class="tuan-table-wrap"><table class="tuan-table"><thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th><th>临时货车</th></tr></thead><tbody>' +
+                rows + '</tbody></table></div>' +
                 '<div style="margin-top:10px;font-size:0.85em;color:var(--color-text-secondary);">注：平顶山/洛阳/商丘按最新团单号执行（原普通货车团单号已停用）；其余城市普通货车团单号适用旧车（转保/续保），许昌营运货车含新车；郑州/南阳/济源无团单号。</div>';
             panel.style.display = 'block';
         }
