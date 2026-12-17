@@ -765,7 +765,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 15:13</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 15:35</span>
         </div>
     </nav>
 
@@ -933,7 +933,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261217-3"></script>
+    <script src="rates.js?v=20261217-4"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1514,11 +1514,12 @@
             return { rate: node };
         }
 
-        // 华海团单号数据：普通货车(旧车适用，许昌营运货车含新车) + 临时货车
+        // 华海团单号数据：普通货车(旧车适用，许昌营运货车含新车) + 临时货车(最新团单号)
+        // 平顶山/洛阳/商丘按最新团单号(临时货车团单号)执行，原普通货车团单号停用
         const HUAHAI_TUAN_DATA = {
             byType: {
-                '非营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '开封': '2026104100016', '焦作': '2026104100014', '新乡': '2026104100015', '洛阳': '2026104100012', '平顶山': '2026104100012', '商丘': '2026104100012', '许昌': '2026104100012' },
-                '营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '新乡': '2026104100015', '洛阳': '2026104100012', '平顶山': '2026104100012', '商丘': '2026104100012', '许昌': '2026104100012' }
+                '非营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '开封': '2026104100016', '焦作': '2026104100014', '新乡': '2026104100015', '许昌': '2026104100012' },
+                '营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '新乡': '2026104100015', '许昌': '2026104100012' }
             },
             tmpTruck: { '平顶山': '2026104100012', '洛阳': '2026104100017', '商丘': '2026104100018' }
         };
@@ -1535,14 +1536,15 @@
             const yy = HUAHAI_TUAN_DATA.byType['营运货车'];
             const tmp = HUAHAI_TUAN_DATA.tmpTruck;
             const rows = cities.map(function (c) {
+                const latest = tmp[c];
                 const t = function (v) { return v ? '<td class="tuan-no">' + v + '</td>' : '<td class="tuan-none">—</td>'; };
-                return '<tr><td>' + c + '</td>' + t(nf[c]) + t(yy[c]) + t(tmp[c]) + '</tr>';
+                return '<tr><td>' + c + '</td>' + t(nf[c] || latest) + t(yy[c] || latest) + t(latest) + '</tr>';
             }).join('');
             document.getElementById('tuanRefTitle').textContent = '华海团单号参考（12.17政策）';
             document.getElementById('tuanRefBody').innerHTML =
                 '<table class="tuan-table"><thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th><th>临时货车</th></tr></thead><tbody>' +
                 rows + '</tbody></table>' +
-                '<div style="margin-top:10px;font-size:0.85em;color:var(--color-text-secondary);">注：普通货车团单号适用旧车（转保/续保），许昌营运货车含新车；临时货车团单号适用各业务类型；郑州/南阳/济源无团单号。</div>';
+                '<div style="margin-top:10px;font-size:0.85em;color:var(--color-text-secondary);">注：平顶山/洛阳/商丘按最新团单号执行（原普通货车团单号已停用）；其余城市普通货车团单号适用旧车（转保/续保），许昌营运货车含新车；郑州/南阳/济源无团单号。</div>';
             panel.style.display = 'block';
         }
 
@@ -1732,9 +1734,9 @@
                         note += '；团单号：' + huahaiTuanNo;
                     }
                 }
-                // 临时货车团单号
+                // 最新团单号（平顶山/洛阳/商丘按临时货车团单号执行，原普通货车团单号停用）
                 if (vehicleType.indexOf('货车') !== -1 && HUAHAI_TUAN_DATA.tmpTruck[city]) {
-                    note += '；临时货车团单号：' + HUAHAI_TUAN_DATA.tmpTruck[city];
+                    note += '；团单号：' + HUAHAI_TUAN_DATA.tmpTruck[city];
                 }
             }
 
