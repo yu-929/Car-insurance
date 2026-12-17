@@ -788,7 +788,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-17 17:39</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-18 07:33</span>
         </div>
     </nav>
 
@@ -1537,8 +1537,9 @@
             return { rate: node };
         }
 
-        // 华海团单号数据：普通货车(旧车适用，许昌营运货车含新车) + 临时货车(最新团单号)
-        // 平顶山/洛阳/商丘按最新团单号(临时货车团单号)执行，原普通货车团单号停用
+        // 华海团单号数据：普通货车(旧车适用，许昌营运货车含新车) + 最新团单号
+        // 平顶山/洛阳/商丘按最新团单号执行，原普通货车团单号停用
+        // 注：最新团单号不再单独成列，仅用于查询备注与平顶山/洛阳/商丘两列兜底
         const HUAHAI_TUAN_DATA = {
             byType: {
                 '非营运货车': { '安阳': '2026104100013', '鹤壁': '2026104100013', '开封': '2026104100016', '焦作': '2026104100014', '新乡': '2026104100015', '许昌': '2026104100012' },
@@ -1561,11 +1562,11 @@
             const rows = cities.map(function (c) {
                 const latest = tmp[c];
                 const t = function (v) { return v ? '<td class="tuan-no">' + v + '</td>' : '<td class="tuan-none">—</td>'; };
-                return '<tr><td>' + c + '</td>' + t(nf[c] || latest) + t(yy[c] || latest) + t(latest) + '</tr>';
+                return '<tr><td>' + c + '</td>' + t(nf[c] || latest) + t(yy[c] || latest) + '</tr>';
             }).join('');
             document.getElementById('tuanRefTitle').textContent = '华海团单号参考（12.17政策）';
             document.getElementById('tuanRefBody').innerHTML =
-                '<div class="tuan-table-wrap"><table class="tuan-table"><thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th><th>临时货车</th></tr></thead><tbody>' +
+                '<div class="tuan-table-wrap"><table class="tuan-table"><thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th></tr></thead><tbody>' +
                 rows + '</tbody></table></div>' +
                 '<div style="margin-top:10px;font-size:0.85em;color:var(--color-text-secondary);">注：平顶山/洛阳/商丘按最新团单号执行（原普通货车团单号已停用）；其余城市普通货车团单号适用旧车（转保/续保），许昌营运货车含新车；郑州/南阳/济源无团单号。</div>';
             panel.style.display = 'block';
