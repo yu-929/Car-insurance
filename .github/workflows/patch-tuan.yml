@@ -1,0 +1,45 @@
+name: patch-tuan-ref
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: patch-tuan-ref
+  cancel-in-progress: false
+jobs:
+  patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 应用改动
+        run: |
+          python3 - <<'PY'
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          old_head = '<th>城市</th><th>非营运货车</th><th>营运货车</th><th>临时货车</th>'
+          new_head = '<th>城市</th><th>非营运货车</th><th>营运货车</th>'
+          assert s.count(old_head) == 1, 'head not found'
+          s = s.replace(old_head, new_head)
+          old_row = "return '<tr><td>' + c + '</td>' + t(nf[c] || latest) + t(yy[c] || latest) + t(latest) + '</tr>';"
+          new_row = "return '<tr><td>' + c + '</td>' + t(nf[c] || latest) + t(yy[c] || latest) + '</tr>';"
+          assert s.count(old_row) == 1, 'row not found'
+          s = s.replace(old_row, new_row)
+          old_c = '        // 华海团单号数据：普通货车(旧车适用，许昌营运货车含新车) + 临时货车(最新团单号)\n        // 平顶山/洛阳/商丘按最新团单号(临时货车团单号)执行，原普通货车团单号停用\n'
+          new_c = '        // 华海团单号数据：普通货车(旧车适用，许昌营运货车含新车) + 最新团单号\n        // 平顶山/洛阳/商丘按最新团单号执行，原普通货车团单号停用\n        // 注：最新团单号不再单独成列，仅用于查询备注与平顶山/洛阳/商丘两列兜底\n'
+          assert s.count(old_c) == 1, 'comment not found'
+          s = s.replace(old_c, new_c)
+          assert s.count('最后更新：2026-12-17 17:39') == 1, 'timestamp not found'
+          s = s.replace('最后更新：2026-12-17 17:39', '最后更新：2026-12-18 07:33')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('patched ok')
+          PY
+      - name: 提交并自删工作流
+        run: |
+          git config user.name 'yu-929'
+          git config user.email 'yu-929@users.noreply.github.com'
+          git rm -q .github/workflows/patch-tuan.yml
+          git add index.html
+          git commit -q -m 'fix(华海): 团单号参考表移除临时货车列'
+          git push
