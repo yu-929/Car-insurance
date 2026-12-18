@@ -616,6 +616,24 @@
             background: var(--color-note);
         }
 
+        /* 起保政策：整行淡红底 + 左红条，避免按错年份报价 */
+        .note-list li.note-alert {
+            color: var(--color-note);
+            font-weight: 700;
+            background: var(--color-tint-red);
+            border-radius: var(--radius-sm);
+            padding: 9px 14px 9px 24px;
+            letter-spacing: -0.01em;
+        }
+
+        .note-list li.note-alert::before {
+            left: 11px;
+            top: 1.05em;
+            width: 5px;
+            height: 5px;
+            background: var(--color-note);
+        }
+
         .note-list li.note-highlight {
             color: var(--color-highlight);
             font-weight: 700;
@@ -858,7 +876,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-18 09:04</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-18 09:10</span>
         </div>
     </nav>
 
@@ -1453,7 +1471,10 @@
                 .join('');
 
             // 备注按「；」拆条展示；命中硬约束关键词的条目单独标红，其余走次级色
+            // 硬约束：文案标红加粗
             const NOTE_WARNING_PATTERN = /禁保|特别注意|费率扣减|出险|死亡|不予承保/;
+            // 起保政策类：最容易按错年份报价，单独做整行红底强调
+            const NOTE_ALERT_PATTERN = /起保政策|起保时间/;
             const html = function (text) {
                 return String(text)
                     .replace(/&/g, '&amp;')
@@ -1471,7 +1492,9 @@
                     return s.trim();
                 }).filter(Boolean);
                 const list = '<ul class="note-list">' + itemsNote.map(function (s) {
-                    const cls = NOTE_WARNING_PATTERN.test(s) ? ' class="note-warning"' : (/团单号/.test(s) ? ' class="note-highlight"' : '');
+                    const cls = NOTE_ALERT_PATTERN.test(s) ? ' class="note-alert"'
+                        : (NOTE_WARNING_PATTERN.test(s) ? ' class="note-warning"'
+                        : (/团单号/.test(s) ? ' class="note-highlight"' : ''));
                     return '<li' + cls + '>' + html(s) + '</li>';
                 }).join('') + '</ul>';
                 el.innerHTML = '<span class="note-label">' + html(label) + '</span>' + list;
