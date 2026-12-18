@@ -893,7 +893,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-18 07:52</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-18 08:59</span>
         </div>
     </nav>
 
@@ -1199,9 +1199,17 @@
             });
         }
 
+        // 一屏只呈现一种信息：查询前展示团单号参考，查询后让位给查询结果
+        document.getElementById('insuranceForm').addEventListener('change', function () {
+            const resultSection = document.getElementById('resultSection');
+            if (resultSection.style.display === 'block') {
+                resultSection.style.display = 'none';
+            }
+            renderTuanRef(document.getElementById('insuranceCompany').value);
+        });
+
         document.getElementById('insuranceCompany').addEventListener('change', function () {
             const company = this.value;
-            renderTuanRef(company);
             const citySelect = document.getElementById('city');
             const vehicleTypeSelect = document.getElementById('vehicleType');
             const hasCarAccidentField = document.getElementById('hasCarAccidentField');
@@ -1520,6 +1528,9 @@
             } else {
                 premiumNote.style.display = 'none';
             }
+
+            // 出结果后收起团单号参考，避免与查询结果同屏重复
+            document.getElementById('tuanRef').style.display = 'none';
 
             const resultSection = document.getElementById('resultSection');
             resultSection.style.display = 'block';
