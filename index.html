@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-20 13:20</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-21 06:53</span>
         </div>
     </nav>
 
@@ -1045,7 +1045,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261218-3"></script>
+    <script src="rates.js?v=20261221-1"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1775,8 +1775,19 @@
                 } else if (vehicleType.indexOf('特种车') === 0) {
                     note += '；单商业及交商同保时必须保车上人员险，按行车证座位数量承保，每座不低于1万，否则商业险费用为0%';
                     note += '；禁保特二个人名下的垃圾车、运钞车、服务车、售货车、舞台车、个人囚车、伤残运输车';
+                    if (vehicleType.indexOf('清障车') > 0) {
+                        note += '；清障车三者限额50万、终极赔付率<60，自主定价系数1.35';
+                    } else if (vehicleType.indexOf('垃圾车') > 0) {
+                        note += '；禁保周口（豫P）地区清障车和垃圾车业务；垃圾车自主定价系数1.2、三责限额50万、预期赔付率≤110，禁保D/E评级含商业险业务';
+                    } else {
+                        note += '；仅限清扫、洗扫、清洁、吸污、洒水、抑尘等（已核过为准），三责限额300万';
+                    }
                 } else if (vehicleType.indexOf('营运') === 0 || vehicleType.indexOf('非营运货车') === 0 || vehicleType.indexOf('非营运厢货') === 0) {
                     note += '；单商业及交商同保时必须保车上人员险，按行车证座位数量承保，货车每座不低于2万，否则商业险费用为0%';
+                    note += '；三责限额300万，禁保超龄货车';
+                    if (vehicleType.indexOf('厢货') > 0) {
+                        note += '；营业厢货三责限额100万';
+                    }
                 }
                 if (vehicleType === '营运厢货 | 1吨以下') {
                     if (city === '南阳') {
@@ -1815,15 +1826,15 @@
                 }
                 if (city === '漯河') {
                     if (vehicleType === '非营运客车') {
-                        note += '；漯河个代工号出单';
+                        note += '；漯河个代工号出单（工号4100000664，代理选个代许志永），商业险政策较专代政策降1%，交强不变';
                     } else if (vehicleType.includes('特种车')) {
-                        note += '；洛阳漯河个代工号出单，商业险政策较专代政策降1%，交强不变';
+                        note += '；洛阳漯河个代工号出单（工号4100000664，代理选个代许志永），商业险政策较专代政策降1%，交强不变';
                     }
                 } else if (city === '洛阳') {
                     if (vehicleType === '非营运企事业客车/救护车' || vehicleType.includes('特种车')) {
                         note += '；洛阳漯河个代工号出单，商业险政策较专代政策降1%，交强不变';
                     } else {
-                        note += '；洛阳个代工号出单，商业险政策较专代政策降1%，交强不变';
+                        note += '；洛阳个代工号出单（工号4100000664，代理选个代许志永），商业险政策较专代政策降1%，交强不变';
                     }
                 }
             } else if (company === '燕赵B') {
