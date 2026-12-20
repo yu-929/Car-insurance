@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-21 07:31</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-21 07:40</span>
         </div>
     </nav>
 
@@ -1045,7 +1045,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261221-3"></script>
+    <script src="rates.js?v=20261221-4"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1611,7 +1611,7 @@
                     ban = '禁保';
                 }
             } else if (company === '燕赵') {
-                const specialVehicleTypes = ['特种车 | 特二特三 | 2吨以下垃圾车', '特种车 | 清障车', '特种车 | 2吨以上垃圾车'];
+                const specialVehicleTypes = ['特种车 | 特二+特三 | 不含清障车垃圾车', '特种车 | 特二垃圾车 | 2吨以下', '特种车 | 特二垃圾车 | 2-5吨', '特种车 | 清障车', '特种车 | 2吨以上垃圾车'];
                 if (specialVehicleTypes.indexOf(vehicleType) >= 0 && (city === '安阳' || city === '信阳' || city === '周口')) {
                     ban = '禁保';
                 } else if (vehicleType === '非营运企事业客车/救护车' && (city === '安阳' || city === '信阳')) {
@@ -1775,10 +1775,15 @@
                 } else if (vehicleType.indexOf('特种车') === 0) {
                     note += '；单商业及交商同保时必须保车上人员险，按行车证座位数量承保，每座不低于1万，否则商业险费用为0%';
                     note += '；禁保特二个人名下的垃圾车、运钞车、服务车、售货车、舞台车、个人囚车、伤残运输车';
-                    if (vehicleType.indexOf('清障车') > 0) {
+                    if (vehicleType.indexOf('| 清障车') > 0) {
                         note += '；清障车三者限额50万、终极赔付率<60，自主定价系数1.35';
-                    } else if (vehicleType.indexOf('垃圾车') > 0) {
-                        note += '；禁保周口（豫P）地区清障车和垃圾车业务；垃圾车自主定价系数1.2、三责限额50万、预期赔付率≤110，禁保D/E评级含商业险业务';
+                    } else if (vehicleType.indexOf('垃圾车') > 0 && vehicleType.indexOf('不含清障车垃圾车') < 0) {
+                        note += '；禁保周口（豫P）地区清障车和垃圾车业务；垃圾车三责限额50万、预期赔付率≤110，禁保D/E评级含商业险业务';
+                        if (vehicleType.indexOf('2-5吨') > 0) {
+                            note += '；2吨以上5吨以下垃圾车自主定价系数1.5';
+                        } else {
+                            note += '；自主定价系数1.2';
+                        }
                     } else {
                         note += '；仅限清扫、洗扫、清洁、吸污、洒水、抑尘等（已核过为准），三责限额300万';
                     }
