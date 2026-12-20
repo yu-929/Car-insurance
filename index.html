@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-20 12:57</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-20 13:20</span>
         </div>
     </nav>
 
@@ -1471,11 +1471,12 @@
                 })
                 .join('');
 
-            // 备注按「；」拆条展示；命中硬约束关键词的条目单独标红，其余走次级色
-            // 硬约束：文案标红加粗
-            const NOTE_WARNING_PATTERN = /禁保|特别注意|费率扣减|出险|死亡|不予承保/;
-            // 起保政策类：最容易按错年份报价，单独做整行红底强调
-            const NOTE_ALERT_PATTERN = /起保政策|起保时间/;
+            // 备注按「；」拆条展示，分三级：
+            // alert（红底）：按错就会直接报错/报错价的门槛——起保年份、三者门槛、费用上限
+            // warning（标红加粗）：禁保、禁单、仅承保、强制搭售等承保范围限制
+            // 其余走次级色
+            const NOTE_WARNING_PATTERN = /禁保|禁单|禁止承保|不予承保|仅承保|仅支持|必须保|须附加|否则[^，。；]*为0|不能低于|特别注意|费率扣减|出险|死亡/;
+            const NOTE_ALERT_PATTERN = /起保政策|起保时间|(三者|三责)(?!医保外)[^，。；]{0,12}(≥|不低于|小于|需在|须)\s*\d+\s*万|上限\s*\d+/;
             const html = function (text) {
                 return String(text)
                     .replace(/&/g, '&amp;')
