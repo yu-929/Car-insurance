@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 11:52</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 12:04</span>
         </div>
     </nav>
 
@@ -1045,7 +1045,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261223-18"></script>
+    <script src="rates.js?v=20261223-19"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1183,7 +1183,19 @@
             });
         }
 
-        // 天安标费选项：新能源无 30-40 分档；30 分以上对应单交档，险种联动单交强
+        // 天安标费档位联动险种：
+        // 燃油：30分以上=单交档→单交强；30-40分/40分以上=组合档→交商共保
+        // 新能源：40分以上=单交档→单交强；30分以上=组合档→交商共保
+        function syncInsuranceTypeByScore() {
+            const score = document.getElementById('tiananScore').value;
+            const vehicleType = document.getElementById('vehicleType').value;
+            const typeSelect = document.getElementById('insuranceType');
+            const isNewEnergy = vehicleType === '非营运客车 | 新能源';
+            const isSingle = isNewEnergy ? score === '40分以上' : score === '30分以上';
+            typeSelect.value = isSingle ? '单交强' : '交商共保';
+        }
+
+        // 天安标费选项：新能源无 30-40 分档
         function refreshTiananScoreOptions() {
             const scoreSelect = document.getElementById('tiananScore');
             const vehicleType = document.getElementById('vehicleType').value;
@@ -1193,9 +1205,7 @@
             const prev = scoreSelect.value;
             rebuildSelectOptions(scoreSelect, all);
             scoreSelect.value = all.indexOf(prev) >= 0 ? prev : all[0];
-            if (scoreSelect.value === '30分以上') {
-                document.getElementById('insuranceType').value = '单交强';
-            }
+            syncInsuranceTypeByScore();
         }
 
         // 一屏只呈现一种信息：查询前展示团单号参考，查询后让位给查询结果
@@ -1359,11 +1369,9 @@
             }
         });
 
-        // 天安标费选 30 分以上对应单交档，保险类型联动单交强
+        // 天安标费档位变化时，按单交/组合档联动保险类型
         document.getElementById('tiananScore').addEventListener('change', function () {
-            if (this.value === '30分以上') {
-                document.getElementById('insuranceType').value = '单交强';
-            }
+            syncInsuranceTypeByScore();
         });
 
         // 燕赵/燕赵B 承保条件字段的显隐与默认值
