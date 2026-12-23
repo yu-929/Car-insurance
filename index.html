@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 09:38</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 09:51</span>
         </div>
     </nav>
 
@@ -1045,7 +1045,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261223-2"></script>
+    <script src="rates.js?v=20261223-3"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1921,14 +1921,13 @@
 
             // 恒邦备注
             if (company === '恒邦') {
-                const hengbangRestrict = '被保险人邓州411381、夏邑411426、尉氏410223、封丘410727、武陟410823、延津410726限制开头费用0';
                 const hengbangStartYear = '起保政策：2026年起保各费率-2，2027年起保各费率+1；交商同保业务交强、商业险起保时间不在同一年的，以交强险起保时间为准';
                 if (vehicleType === '非营运客车 | 新能源') {
-                    note = '新能源客车(4座以下)，仅承保非过户；保车损年龄3年以下商业必须选团车编码0825002；' + hengbangRestrict + '；' + hengbangStartYear;
+                    note = '新能源客车(4座以下)，仅承保非过户；保车损年龄3年以下商业必须选团车编码0825002；' + hengbangStartYear;
                 } else if (vehicleType === '营运货车') {
-                    note = '2-9.9吨营业货车：单交承保普货/厢货，交三承保普货不承保车损；必须选团车编码2-9.9吨货TS业务；' + hengbangRestrict + '；' + hengbangStartYear;
+                    note = '2-9.9吨营业货车：单交承保普货/厢货，交三承保普货不承保车损；必须选团车编码2-9.9吨货TS业务；' + hengbangStartYear;
                 } else {
-                    note = '驾乘：客车40分，货车35分；商业转保需同时承保≥100元驾意险，未按要求整单交强、商业费用均减3%；交商同保必须系统组合出单，分开出单按单交、单商费用；' + hengbangRestrict + '；' + hengbangStartYear;
+                    note = '驾乘：客车40分，货车35分；商业转保需同时承保≥100元驾意险，未按要求整单交强、商业费用均减3%；交商同保必须系统组合出单，分开出单按单交、单商费用；' + hengbangStartYear;
                     if (city === '郑州' && vehicleType === '非营运客车') {
                         note += '；2027年起保豫AV燃油客车（0<恒邦分≤40）：非过户交商/单商19，过户17；单交不在此档';
                     }
