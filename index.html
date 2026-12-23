@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 12:04</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 17:22</span>
         </div>
     </nav>
 
@@ -1045,7 +1045,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261223-19"></script>
+    <script src="rates.js?v=20261223-20"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1986,9 +1986,6 @@
                 const tiananScore = tiananEl ? tiananEl.value : '30分以上';
                 if (effBusinessType === '续保' && tiananScore === '40分以上') {
                     note += '；续保业务40分以上（含单商、交商）可续保前3天（28-30天）内加2%';
-                }
-                if (vehicleType === '非营运客车' && effBusinessType !== '新车') {
-                    note += '；爆点活动：家用燃油旧车天马30分以上商业险费用+3%（转保/续保均执行）';
                 }
                 if (vehicleType === '非营运客车 | 新能源') {
                     note += '；新能源（新/转/续同费率）：单交仅40分以上（不加驾乘0%、加驾乘1%）；组合30分以上（不加驾乘1+9、加驾乘3+11，且驾乘须219元及以上）';
