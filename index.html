@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 11:48</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 11:52</span>
         </div>
     </nav>
 
@@ -1045,7 +1045,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261223-17"></script>
+    <script src="rates.js?v=20261223-18"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1183,6 +1183,21 @@
             });
         }
 
+        // 天安标费选项：新能源无 30-40 分档；30 分以上对应单交档，险种联动单交强
+        function refreshTiananScoreOptions() {
+            const scoreSelect = document.getElementById('tiananScore');
+            const vehicleType = document.getElementById('vehicleType').value;
+            const all = vehicleType === '非营运客车 | 新能源'
+                ? ['30分以上', '40分以上']
+                : ['30分以上', '30-40分', '40分以上'];
+            const prev = scoreSelect.value;
+            rebuildSelectOptions(scoreSelect, all);
+            scoreSelect.value = all.indexOf(prev) >= 0 ? prev : all[0];
+            if (scoreSelect.value === '30分以上') {
+                document.getElementById('insuranceType').value = '单交强';
+            }
+        }
+
         // 一屏只呈现一种信息：查询前展示团单号参考，查询后让位给查询结果
         document.getElementById('insuranceForm').addEventListener('change', function () {
             const resultSection = document.getElementById('resultSection');
@@ -1269,7 +1284,7 @@
                 rebuildSelectOptions(vehicleTypeSelect, shenNengVehicles);
                 vehicleTypeSelect.value = shenNengVehicles.length === 1 ? shenNengVehicles[0] : '';
                 document.getElementById('businessType').value = '转保';
-                document.getElementById('tiananScore').selectedIndex = 0;
+                refreshTiananScoreOptions();
                 hasCarAccidentField.style.display = 'none';
                 hasPersonnelField.style.display = 'none';
                 isPremiumVehicleField.style.display = 'none';
@@ -1336,6 +1351,18 @@
             if (company === '燕赵' || company === '燕赵B') {
                 document.getElementById('isTransferField').style.display = 'none';
                 updateYanzhaoUnderwriting();
+            }
+
+            // 申能：车型切换后按车型收窄天安标费档位（新能源无 30-40 分）
+            if (company === '申能') {
+                refreshTiananScoreOptions();
+            }
+        });
+
+        // 天安标费选 30 分以上对应单交档，保险类型联动单交强
+        document.getElementById('tiananScore').addEventListener('change', function () {
+            if (this.value === '30分以上') {
+                document.getElementById('insuranceType').value = '单交强';
             }
         });
 
