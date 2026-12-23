@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 09:24</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-23 09:38</span>
         </div>
     </nav>
 
@@ -1045,7 +1045,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261223-1"></script>
+    <script src="rates.js?v=20261223-2"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1929,6 +1929,9 @@
                     note = '2-9.9吨营业货车：单交承保普货/厢货，交三承保普货不承保车损；必须选团车编码2-9.9吨货TS业务；' + hengbangRestrict + '；' + hengbangStartYear;
                 } else {
                     note = '驾乘：客车40分，货车35分；商业转保需同时承保≥100元驾意险，未按要求整单交强、商业费用均减3%；交商同保必须系统组合出单，分开出单按单交、单商费用；' + hengbangRestrict + '；' + hengbangStartYear;
+                    if (city === '郑州' && vehicleType === '非营运客车') {
+                        note += '；2027年起保豫AV燃油客车（0<恒邦分≤40）：非过户交商/单商19，过户17；单交不在此档';
+                    }
                 }
             }
 
