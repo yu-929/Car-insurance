@@ -73,6 +73,8 @@
             --color-tint-red: #fceceb;
             /* 团单号等关键信息突出色 */
             --color-highlight: #7c3aed;
+            /* 正向可保提示色（备用，不作用于主费率大字） */
+            --color-success: #1f8a4c;
 
             /* 字体 · 规格：Display 与 Text 双栈 */
             --font-display: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Display',
@@ -123,6 +125,7 @@
             --color-error: #ff453a;
             --color-tint-red: rgba(255, 69, 58, 0.16);
             --color-highlight: #a78bfa;
+            --color-success: #30b86a;
             --shadow-product: rgba(0, 0, 0, 0.6) 3px 5px 30px 0;
 
             --color-nav-bg: rgba(29, 29, 31, 0.8);
@@ -430,8 +433,28 @@
             border-color: var(--color-primary);
         }
 
+        [data-theme="dark"] .field select {
+            background-color: #262628;
+            border-color: var(--color-border);
+        }
+
+        .field select.invalid {
+            border-color: var(--color-error);
+        }
+
+        .field-error {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--color-error);
+            letter-spacing: -0.01em;
+        }
+
         .actions {
             margin-top: 8px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .btn {
@@ -459,6 +482,17 @@
 
         .btn:active {
             transform: scale(0.95);
+        }
+
+        .btn-ghost {
+            color: var(--color-text-secondary);
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-ghost:hover {
+            color: var(--color-primary);
+            border-color: var(--color-primary);
         }
 
         .result {
@@ -520,6 +554,7 @@
             font-weight: 600;
             letter-spacing: -0.022em;
             text-align: right;
+            overflow-wrap: break-word;
         }
 
         .result-highlight {
@@ -543,8 +578,6 @@
             letter-spacing: -0.003em;
             line-height: 1.125;
             font-variant-numeric: tabular-nums;
-            cursor: pointer;
-            transition: color 0.2s;
         }
 
         .result-highlight .rate.rate-empty {
@@ -582,10 +615,6 @@
         .copy-btn.copied {
             color: var(--color-primary);
             border-color: var(--color-primary);
-        }
-
-        .result-highlight .rate:not(.rate-ban):hover {
-            color: var(--color-primary);
         }
 
         .result-highlight .rate::after {
@@ -934,7 +963,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-24 16:25</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-25 07:49</span>
         </div>
     </nav>
 
@@ -951,7 +980,7 @@
                 <div class="form-row">
                     <div class="field">
                         <label for="insuranceCompany">投保公司</label>
-                        <select id="insuranceCompany" required>
+                        <select id="insuranceCompany">
                             <option value="">请选择投保公司</option>
                             <option value="华海" selected>华海</option>
                             <option value="燕赵">燕赵</option>
@@ -966,7 +995,7 @@
                     </div>
                     <div class="field">
                         <label for="city">投保城市</label>
-                        <select id="city" required>
+                        <select id="city">
                             <option value="">请选择投保城市</option>
                             <option value="郑州">郑州</option>
                             <option value="开封">开封</option>
@@ -990,7 +1019,7 @@
                     </div>
                     <div class="field" id="businessTypeField">
                         <label for="businessType">业务类型</label>
-                        <select id="businessType" required>
+                        <select id="businessType">
                             <option value="">请选择</option>
                             <option value="转保" selected>转保</option>
                             <option value="续保">续保</option>
@@ -1002,7 +1031,7 @@
                 <div class="form-row">
                     <div class="field">
                         <label for="insuranceType">保险类型</label>
-                        <select id="insuranceType" required>
+                        <select id="insuranceType">
                             <option value="">请选择</option>
                             <option value="单交强">单交强</option>
                             <option value="单商业">单商业</option>
@@ -1011,7 +1040,7 @@
                     </div>
                     <div class="field">
                         <label for="vehicleType">车辆类型</label>
-                        <select id="vehicleType" required>
+                        <select id="vehicleType">
                             <option value="">请选择</option>
                             <option value="非营运客车">非营运客车</option>
                             <option value="非营运客车 | 新能源">非营运客车 | 新能源</option>
@@ -1025,7 +1054,7 @@
                     </div>
                     <div class="field" id="isTransferField">
                         <label for="isTransfer">是否过户</label>
-                        <select id="isTransfer" required>
+                        <select id="isTransfer">
                             <option value="否">否</option>
                             <option value="是">是</option>
                         </select>
@@ -1077,6 +1106,7 @@
 
                 <div class="actions">
                     <button type="submit" class="btn">查询</button>
+                    <button type="button" class="btn btn-ghost" id="resetForm">重置</button>
                 </div>
             </form>
         </section>
@@ -1106,7 +1136,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261224-14"></script>
+    <script src="rates.js?v=20261225-1"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1513,6 +1543,36 @@
 
         document.getElementById('insuranceForm').addEventListener('submit', function (e) {
             e.preventDefault();
+
+            // 必填校验：可见且为空的字段红字提示
+            const requiredFields = [
+                { id: 'insuranceCompany', label: '投保公司' },
+                { id: 'city', label: '投保城市' },
+                { id: 'businessType', label: '业务类型' },
+                { id: 'insuranceType', label: '保险类型' },
+                { id: 'vehicleType', label: '车辆类型' }
+            ];
+            let formValid = true;
+            requiredFields.forEach(function (f) {
+                const el = document.getElementById(f.id);
+                const wrap = el.closest('.field');
+                const visible = wrap && wrap.style.display !== 'none';
+                let errEl = wrap.querySelector('.field-error');
+                if (visible && !el.value) {
+                    formValid = false;
+                    el.classList.add('invalid');
+                    if (!errEl) {
+                        errEl = document.createElement('span');
+                        errEl.className = 'field-error';
+                        errEl.textContent = '请选择' + f.label;
+                        wrap.appendChild(errEl);
+                    }
+                } else {
+                    el.classList.remove('invalid');
+                    if (errEl) errEl.remove();
+                }
+            });
+            if (!formValid) return;
 
             const insuranceCompany = document.getElementById('insuranceCompany').value;
             const city = document.getElementById('city').value;
@@ -2009,6 +2069,31 @@
             }
         }
 
+        // 选择后清除对应必填错误
+        ['insuranceCompany', 'city', 'businessType', 'insuranceType', 'vehicleType'].forEach(function (id) {
+            const el = document.getElementById(id);
+            el.addEventListener('change', function () {
+                el.classList.remove('invalid');
+                const e = el.closest('.field').querySelector('.field-error');
+                if (e) e.remove();
+            });
+        });
+
+        // 一键重置回默认条件
+        document.getElementById('resetForm').addEventListener('click', function () {
+            const co = document.getElementById('insuranceCompany');
+            co.value = '华海';
+            co.dispatchEvent(new Event('change', { bubbles: true }));
+            document.getElementById('businessType').value = '转保';
+            document.getElementById('insuranceType').value = '';
+            document.getElementById('vehicleType').value = '';
+            document.getElementById('isTransfer').value = '否';
+            document.querySelectorAll('.field-error').forEach(function (e) { e.remove(); });
+            document.querySelectorAll('select.invalid').forEach(function (s) { s.classList.remove('invalid'); });
+            document.getElementById('resultSection').style.display = 'none';
+            renderTuanRef('华海');
+        });
+
         document.getElementById('copyRate').addEventListener('click', function () {
             const text = document.getElementById('resultRate').textContent.trim();
             if (text) copyText(text, this);
@@ -2076,6 +2161,7 @@
                 }
                 Array.prototype.forEach.call(container.querySelectorAll('.company-chip'), function (ch) {
                     ch.classList.remove('active');
+                    ch.setAttribute('aria-expanded', 'false');
                 });
             }
 
@@ -2083,6 +2169,10 @@
                 if (popover && !popover.contains(e.target) && !e.target.closest('.company-chip')) {
                     closePopover();
                 }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closePopover();
             });
 
             available.forEach(function (name) {
@@ -2110,6 +2200,10 @@
                 const chip = document.createElement('span');
                 chip.className = 'company-chip';
                 chip.tabIndex = 0;
+                chip.setAttribute('role', 'button');
+                chip.setAttribute('aria-haspopup', 'true');
+                chip.setAttribute('aria-expanded', 'false');
+                chip.setAttribute('aria-controls', 'companyPopover');
                 const label = document.createElement('span');
                 label.textContent = name;
                 const count = document.createElement('span');
@@ -2125,6 +2219,7 @@
                     if (alreadyActive) return;
 
                     chip.classList.add('active');
+                    chip.setAttribute('aria-expanded', 'true');
                     // 该保司可出城市按统一顺序展示
                     const cities = sortByDisplayOrder(Object.keys(rates[name]), cityDisplayOrder);
                     // 有与该保司整体类别不同的城市单独标注
@@ -2134,6 +2229,9 @@
                     });
                     popover = document.createElement('div');
                     popover.className = 'company-popover';
+                    popover.id = 'companyPopover';
+                    popover.setAttribute('role', 'dialog');
+                    popover.setAttribute('aria-label', name + ' 可出城市');
                     const title = document.createElement('div');
                     title.className = 'popover-title';
                     title.textContent = name + ' 可出 ' + cityCount + ' 个城市';
@@ -2165,12 +2263,15 @@
                     popover.appendChild(citiesBox);
                     document.body.appendChild(popover);
 
-                    // 定位到 chip 下方居中
+                    // 定位到 chip 下方居中，空间不足时翻到上方
                     const rect = chip.getBoundingClientRect();
                     const pr = popover.getBoundingClientRect();
                     let left = rect.left + rect.width / 2 - pr.width / 2;
                     left = Math.max(12, Math.min(left, window.innerWidth - pr.width - 12));
-                    const top = rect.bottom + 8;
+                    let top = rect.bottom + 8;
+                    if (top + pr.height > window.innerHeight) {
+                        top = Math.max(8, rect.top - pr.height - 8);
+                    }
                     popover.style.left = left + 'px';
                     popover.style.top = top + 'px';
                 });
