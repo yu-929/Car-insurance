@@ -877,7 +877,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-24 10:28</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-24 10:48</span>
         </div>
     </nav>
 
@@ -1045,7 +1045,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261224-3"></script>
+    <script src="rates.js?v=20261224-4"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1705,7 +1705,7 @@
                 const t = function (v) { return v ? '<td class="tuan-no">' + v + '</td>' : '<td class="tuan-none">—</td>'; };
                 return '<tr><td>' + c + '</td>' + t(nf[c] || latest) + t(yy[c] || latest) + '</tr>';
             }).join('');
-            document.getElementById('tuanRefTitle').textContent = '华海团单号参考（12.17政策）';
+            document.getElementById('tuanRefTitle').textContent = '华海团单号参考（12.24政策）';
             document.getElementById('tuanRefBody').innerHTML =
                 '<div class="tuan-table-wrap"><table class="tuan-table">' +
                     '<thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th></tr></thead>' +
