@@ -523,6 +523,7 @@
         }
 
         .result-highlight {
+            position: relative;
             margin-top: 28px;
             padding: 24px;
             background: var(--color-bg-subtle);
@@ -541,8 +542,46 @@
             font-weight: 600;
             letter-spacing: -0.003em;
             line-height: 1.125;
+            font-variant-numeric: tabular-nums;
             cursor: pointer;
             transition: color 0.2s;
+        }
+
+        .result-highlight .rate.rate-empty {
+            font-size: 22px;
+            font-weight: 400;
+            color: var(--color-text-tertiary);
+            cursor: default;
+        }
+
+        .copy-btn {
+            padding: 5px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            letter-spacing: -0.01em;
+            color: var(--color-text-secondary);
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: border-color 0.15s, color 0.15s, background 0.15s;
+        }
+
+        .result-highlight .copy-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            background: var(--color-tint-blue);
+        }
+
+        .copy-btn.copied {
+            color: var(--color-primary);
+            border-color: var(--color-primary);
         }
 
         .result-highlight .rate:not(.rate-ban):hover {
@@ -666,6 +705,18 @@
             border-radius: var(--radius-lg);
             padding: 36px 40px;
             box-shadow: var(--shadow-product);
+        }
+
+        .tuan-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .tuan-head h2 {
+            margin-bottom: 0;
         }
 
         .tuan-ref h2 {
@@ -883,7 +934,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-24 16:12</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-24 16:25</span>
         </div>
     </nav>
 
@@ -1031,7 +1082,10 @@
         </section>
 
         <section class="tuan-ref" id="tuanRef" style="display:none;">
-            <h2 id="tuanRefTitle">团单号参考</h2>
+            <div class="tuan-head">
+                <h2 id="tuanRefTitle">团单号参考</h2>
+                <button type="button" class="copy-btn" id="copyTuan">复制团单号</button>
+            </div>
             <div id="tuanRefBody"></div>
         </section>
 
@@ -1040,6 +1094,7 @@
             <div class="result-list" id="resultList"></div>
             <div class="result-highlight">
                 <span class="key">费率信息</span>
+                <button type="button" class="copy-btn" id="copyRate" hidden>复制费率</button>
                 <div class="rate" id="resultRate"></div>
             </div>
             <div class="result-note" id="resultNote"></div>
@@ -1051,7 +1106,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261224-13"></script>
+    <script src="rates.js?v=20261224-14"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1543,8 +1598,11 @@
 
             const rateEl = document.getElementById('resultRate');
             rateEl.textContent = displayRate;
-            // 禁保结果加红色警示样式，与正常费率区分
+            // 禁保结果加红色警示样式；暂无数据走灰化空态
+            const isEmpty = displayRate === '暂无数据';
             rateEl.classList.toggle('rate-ban', displayRate === '禁保');
+            rateEl.classList.toggle('rate-empty', isEmpty);
+            document.getElementById('copyRate').hidden = isEmpty;
 
             // 固定的非车备注
             renderNoteList(document.getElementById('resultNote'), fixedNote, '备注信息：');
@@ -1921,6 +1979,51 @@
                 return { rate: '暂无数据', note: note };
             }
         }
+
+        // 一键复制：优先 Clipboard API，降级 execCommand；按钮文案反馈「已复制」
+        function copyText(text, btn) {
+            const done = function () {
+                if (!btn) return;
+                const old = btn.textContent;
+                btn.classList.add('copied');
+                btn.textContent = '已复制';
+                setTimeout(function () {
+                    btn.classList.remove('copied');
+                    btn.textContent = old;
+                }, 1500);
+            };
+            const fallback = function () {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); done(); } catch (e) {}
+                document.body.removeChild(ta);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(fallback);
+            } else {
+                fallback();
+            }
+        }
+
+        document.getElementById('copyRate').addEventListener('click', function () {
+            const text = document.getElementById('resultRate').textContent.trim();
+            if (text) copyText(text, this);
+        });
+
+        document.getElementById('copyTuan').addEventListener('click', function () {
+            const rows = Array.prototype.slice.call(document.querySelectorAll('#tuanRefBody tbody tr'));
+            const lines = rows.map(function (tr) {
+                const td = Array.prototype.slice.call(tr.querySelectorAll('td')).map(function (x) { return x.textContent.trim(); });
+                const city = td[0], nf = td[1], yy = td[2];
+                if (nf === '—' && yy === '—') return null;
+                return city + ' 非营' + (nf === '—' ? '无' : nf) + ' 营运' + (yy === '—' ? '无' : yy);
+            }).filter(Boolean);
+            if (lines.length) copyText(lines.join('\n'), this);
+        });
 
         // 以下初始化依赖 rates，必须在 rates 声明之后执行
 
