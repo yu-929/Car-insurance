@@ -963,7 +963,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-25 07:49</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-25 08:03</span>
         </div>
     </nav>
 
@@ -1136,7 +1136,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261225-1"></script>
+    <script src="rates.js?v=20261225-2"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1479,7 +1479,7 @@
             const businessType = document.getElementById('businessType').value;
             // 燕赵B 私家车：郑州/驻马店/新乡/平顶山/漯河/濮阳/许昌/商丘/开封/洛阳/三门峡 均分常规/非常规
             const yanzhaoCitiesWithUnderwriting = company === '燕赵B'
-                ? ['郑州', '驻马店', '新乡', '平顶山', '漯河', '濮阳', '许昌', '商丘', '开封', '洛阳', '三门峡']
+                ? ['郑州', '驻马店', '新乡', '平顶山', '漯河', '许昌', '商丘', '开封', '洛阳', '三门峡']
                 : ['郑州', '焦作', '商丘', '许昌', '平顶山', '漯河', '新乡', '驻马店'];
             const shouldShow = vehicleType === '非营运客车' && yanzhaoCitiesWithUnderwriting.includes(city);
 
@@ -1909,8 +1909,8 @@
                     }
                 }
             } else if (company === '燕赵B') {
-                // 燕赵B 驾乘费率（与燕赵一致）
-                note += '；价税分离，驾乘40分，家财30分，180元（含）以上驾乘35分';
+                // 燕赵B 驾乘费率
+                note += '；价税分离，驾乘45分，家财35分，180元（含）以上驾乘35分';
                 if (vehicleType === '非营运货车 | 1吨以下') {
                     note += '；多用途货车/双排座货车：单交 1%，单商 13%，交商 1%+13%';
                 }
