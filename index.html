@@ -728,6 +728,16 @@
             background: var(--color-highlight);
         }
 
+        .note-list li.note-blue {
+            color: var(--color-primary);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .note-list li.note-blue::before {
+            background: var(--color-primary);
+        }
+
         .tuan-ref {
             margin-top: 28px;
             background: var(--color-bg);
@@ -963,7 +973,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-25 21:37</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-25 21:43</span>
         </div>
     </nav>
 
@@ -1136,7 +1146,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261225-4"></script>
+    <script src="rates.js?v=20261225-5"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1650,7 +1660,8 @@
                 const list = '<ul class="note-list">' + itemsNote.map(function (s) {
                     const cls = NOTE_ALERT_PATTERN.test(s) ? ' class="note-alert"'
                         : (NOTE_WARNING_PATTERN.test(s) ? ' class="note-warning"'
-                        : (/团单号/.test(s) ? ' class="note-highlight"' : ''));
+                        : (/团单号/.test(s) ? ' class="note-highlight"'
+                        : (/2027年起保/.test(s) ? ' class="note-blue"' : '')));
                     return '<li' + cls + '>' + html(s) + '</li>';
                 }).join('') + '</ul>';
                 el.innerHTML = '<span class="note-label">' + html(label) + '</span>' + list;
@@ -1940,6 +1951,15 @@
             }
             if (company === '华海') {
                 note += '；全省禁保LSQM';
+                // 非营客车旧车（转保/续保）2027年起保加点：新乡/开封/许昌+2，商丘交强、商业+3
+                if (vehicleType === '非营运客车' && (businessType === '转保' || businessType === '续保')) {
+                    const huahai27Add2 = ['新乡', '开封', '许昌'];
+                    if (huahai27Add2.indexOf(city) >= 0) {
+                        note += '；2027年起保旧车：费率+2分';
+                    } else if (city === '商丘') {
+                        note += '；2027年起保旧车：交强、商业费率+3分';
+                    }
+                }
                 if (city === '鹤壁' && vehicleType === '非营运货车') {
                     note += '；豫F双排座货车：单交同豫F旧车，交商共保20%+21%';
                 }
