@@ -973,7 +973,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-25 21:48</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-26 13:50</span>
         </div>
     </nav>
 
@@ -1146,7 +1146,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261225-6"></script>
+    <script src="rates.js?v=20261226-1"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1951,13 +1951,13 @@
             }
             if (company === '华海') {
                 note += '；全省禁保LSQM';
-                // 非营客车旧车（转保/续保）2027年起保加点：新乡/安阳/开封/许昌+2，商丘共保交强、商业+3（单交强除外）
+                // 非营客车旧车（转保/续保）2027年起保加点：新乡/安阳/开封/许昌+2，商丘交强、商业+3（单交强不显示）
                 if (vehicleType === '非营运客车' && (businessType === '转保' || businessType === '续保')) {
                     const huahai27Add2 = ['新乡', '安阳', '开封', '许昌'];
                     if (huahai27Add2.indexOf(city) >= 0) {
                         note += '；2027年起保旧车：费率+2分';
-                    } else if (city === '商丘') {
-                        note += '；2027年起保旧车：共保交强、商业+3分（单交强除外）';
+                    } else if (city === '商丘' && insuranceType !== '单交强') {
+                        note += '；2027年起保旧车：交强、商业费率+3分';
                     }
                 }
                 if (city === '鹤壁' && vehicleType === '非营运货车') {
