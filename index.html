@@ -973,7 +973,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2027-01-01 00:23</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2027-01-01 07:36</span>
         </div>
     </nav>
 
@@ -1138,7 +1138,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20270101-1"></script>
+    <script src="rates.js?v=20270101-2"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1471,9 +1471,8 @@
                 }
             }
 
-            if (company === '锦泰' && vehicleType === '非营运客车 | 新能源') {
-                isPremiumVehicleField.style.display = 'block';
-            } else if (company === '锦泰') {
+            // 锦泰新能源不再按优质/非优质分档，统一隐藏该字段
+            if (company === '锦泰') {
                 isPremiumVehicleField.style.display = 'none';
                 document.getElementById('isPremiumVehicle').value = '否';
             }
@@ -1704,14 +1703,9 @@
             // 固定的非车备注
             renderNoteList(document.getElementById('resultNote'), fixedNote, '备注信息：');
 
-            // 锦泰优质车型额外备注
+            // 锦泰新能源品牌准入名单已并入备注，不再使用优质车型浮层
             const premiumNote = document.getElementById('premiumNote');
-            if (insuranceCompany === '锦泰' && vehicleType === '非营运客车 | 新能源' && isPremiumVehicle === '是') {
-                premiumNote.textContent = '优质车型：五菱宏光MINI EV、五菱缤果、五菱缤果S、奇瑞eQ1、奇瑞QQ冰淇淋、长安Lumin、长安奔奔E-Star、吉利熊猫mini、吉利星愿、比亚迪海鸥、一汽奔腾小马、零跑T03';
-                premiumNote.style.display = 'block';
-            } else {
-                premiumNote.style.display = 'none';
-            }
+            if (premiumNote) premiumNote.style.display = 'none';
 
             const resultSection = document.getElementById('resultSection');
             resultSection.style.display = 'block';
@@ -1738,12 +1732,9 @@
                 if (vehicleType === '特种车') {
                     path = [company, city, vehicleType, hasPersonnel === '是' ? '含人员' : '不含人员'];
                 } else {
+                    // 客车/新能源/货车统一按是否含车驾意分层（新能源不再分优质车型）
                     const carAccidentKey = hasCarAccident === '是' ? '含车驾意' : '不含车驾意';
-                    if (vehicleType === '非营运客车 | 新能源') {
-                        path = [company, city, vehicleType, carAccidentKey, isPremiumVehicle === '是' ? '优质车型' : '非优质车型'];
-                    } else {
-                        path = [company, city, vehicleType, carAccidentKey];
-                    }
+                    path = [company, city, vehicleType, carAccidentKey];
                 }
             } else if (company === '燕赵') {
                 if (vehicleType === '非营运客车') {
@@ -1832,6 +1823,74 @@
                 return { missing: true, missingAt: full.join(' / ') };
             }
             return { rate: node };
+        }
+
+        // 锦泰 2027-01-01 政策备注：地区分组系数、指定驾意商业、管控禁保、承保门槛
+        function buildJintaiNote(city, vehicleType, insuranceType, hasCarAccident, hasPersonnel) {
+            const seg = [];
+            const isBus = vehicleType === '非营运客车';
+            const isNE = vehicleType === '非营运客车 | 新能源';
+            const isF1 = vehicleType === '非营运货车';
+            const isF2 = vehicleType === '营运货车';
+            const isBox = vehicleType === '营运厢货 | 1吨以下';
+            const isSpec = vehicleType === '特种车';
+            const acc = hasCarAccident === '是';
+
+            const carBan = (isBus || isNE) && city === '济源';
+            const truckBan = (isF1 || isF2 || isBox) && ['安阳', '鹤壁', '济源'].indexOf(city) >= 0;
+            const banned = carBan || truckBan;
+
+            if (carBan) seg.push('小车管控区域（豫U）禁保');
+            if (truckBan) seg.push('货车管控区域（豫E/豫F/豫U）禁保');
+
+            if (!banned) {
+                if (isBus) {
+                    seg.push('自主定价系数：其他≥0.8，过户车≥1');
+                    if (acc) seg.push('200元驾意商业19%');
+                    if (insuranceType === '单交强') seg.push('非营业客车单交强费用0');
+                }
+
+                if (isNE) {
+                    seg.push('限承保品牌：A0/A00级、大众全系、比亚迪海洋系列及唐/汉/宋、零跑B10/C10/C11/C16/D19、宝骏悦也、奇瑞风云及瑞虎、理想、特斯拉、问界、智界、享界、尊界、尚界、智己、阿维塔、华境、启境、魏派、奕境');
+                    if (acc) {
+                        const groupA = ['郑州', '洛阳', '新乡', '焦作', '许昌', '商丘'].indexOf(city) >= 0;
+                        seg.push(groupA ? '200元驾意商业11%' : '200元驾意商业9%');
+                    }
+                    if (insuranceType === '单交强') seg.push('非营业客车单交强费用0');
+                }
+
+                if (isF1) {
+                    const groupB = ['开封', '焦作'].indexOf(city) >= 0;
+                    seg.push('1吨以下非营业普货；自主定价系数旧车≥0.9、新车≥0.96');
+                    if (acc) seg.push(groupB ? '188元/228元驾意商业14%' : '188元/228元驾意商业17%');
+                    if (insuranceType === '单交强' && !acc) seg.push('普货单交强不带车驾意费用0');
+                }
+
+                if (isF2) {
+                    const groupB = city === '漯河';
+                    seg.push('营业普货＜1.74吨；自主定价系数旧车≥0.9、新车≥0.96');
+                    if (acc) seg.push(groupB ? '528元驾意商业7%' : '528元驾意商业9%');
+                    if (insuranceType === '单交强' && !acc) seg.push('普货单交强不带车驾意费用0');
+                }
+
+                if (isBox) {
+                    const groupB = ['平顶山', '新乡', '漯河', '商丘'].indexOf(city) >= 0;
+                    seg.push('营运厢货＜1.5吨；自主定价系数≥0.95');
+                    if (acc) seg.push(groupB ? '528元驾意商业5%' : '528元驾意商业7%');
+                    if (insuranceType === '单交强') seg.push('营运厢货单交强费用0');
+                }
+
+                if (isSpec) {
+                    seg.push('三清/特三：三清自主定价系数≥0.88（不分新旧），其他特二/特三≥0.95（新车≥1）');
+                }
+            }
+
+            seg.push('非车费用30分，车驾意全部30分');
+            seg.push('三责≥100万；交强险出险≥2次、商业险出险≥3次或上年有死亡记录不保');
+            if (isF1 || isF2 || isBox || isSpec) {
+                seg.push('清障车、垃圾自卸车、仓栅车、电动车、冷藏车不保');
+            }
+            return seg.join('；');
         }
 
         // 华海 2027-01-01 政策备注：分档/三方/三责条件、货车吨位与禁保、分区非车加费
@@ -1959,50 +2018,7 @@
             } else if (company === '国任') {
                 note = '驾乘险30分；含损：转保20%+24%、续保22%+26%';
             } else if (company === '锦泰') {
-                if (vehicleType === '特种车') {
-                    // 特种车费率只按「是否含人员」区分，不搭售车驾意
-                    note = '非车费用30%';
-                } else if (vehicleType === '非营运客车 | 新能源') {
-                    if (isPremiumVehicle === '是') {
-                        if (hasCarAccident === '是') {
-                            note = '非车费用30%，200元车驾意商业8%';
-                        } else {
-                            note = '非车费用30%';
-                        }
-                    } else {
-                        if (hasCarAccident === '是') {
-                            note = '非车费用30%，200元车驾意商业4%';
-                        } else {
-                            note = '非车费用30%';
-                        }
-                    }
-                } else if (vehicleType === '非营运货车') {
-                    if (hasCarAccident === '是') {
-                        note = '非车费用30%，188元/228元车驾意商业18%';
-                    } else {
-                        note = '非车费用30%';
-                    }
-                } else if (vehicleType === '营运厢货 | 1吨以下' || vehicleType === '营运货车') {
-                    if (hasCarAccident === '是') {
-                        note = '非车费用30%，328元车驾意商业13%';
-                    } else {
-                        note = '非车费用30%';
-                    }
-                } else if (vehicleType === '营运厢货 | 1吨以上') {
-                    if (hasCarAccident === '是') {
-                        note = '非车费用30%，328元车驾意商业8%';
-                    } else {
-                        note = '非车费用30%';
-                    }
-                } else {
-                    if (hasCarAccident === '是') {
-                        note = '非车费用30%，200元车驾意商业16%';
-                    } else {
-                        note = '非车费用30%';
-                    }
-                }
-                // 全车型统一承保限制
-                note += '；交强出险2次以上｜商业出险3次以上｜事故死亡｜禁保';
+                note = buildJintaiNote(city, vehicleType, insuranceType, hasCarAccident, hasPersonnel);
             } else if (company === '燕赵') {
                 note = '价税分离，驾乘40分，家财30分，180元（含）以上驾乘35分';
                 if (vehicleType.indexOf('非营运货车') === 0 || vehicleType.indexOf('非营运厢货') === 0) {
