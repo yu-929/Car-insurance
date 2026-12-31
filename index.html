@@ -973,7 +973,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2026-12-31 09:02</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2027-01-01 00:23</span>
         </div>
     </nav>
 
@@ -1121,14 +1121,6 @@
             </form>
         </section>
 
-        <section class="tuan-ref" id="tuanRef" style="display:none;">
-            <div class="tuan-head">
-                <h2 id="tuanRefTitle">团单号参考</h2>
-                <button type="button" class="copy-btn" id="copyTuan">复制团单号</button>
-            </div>
-            <div id="tuanRefBody"></div>
-        </section>
-
         <section class="result" id="resultSection">
             <h2>查询结果</h2>
             <div class="result-list" id="resultList"></div>
@@ -1146,7 +1138,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20261231-1"></script>
+    <script src="rates.js?v=20270101-1"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1327,13 +1319,12 @@
             syncInsuranceTypeByScore();
         }
 
-        // 一屏只呈现一种信息：查询前展示团单号参考，查询后让位给查询结果
+        // 查询条件变化时收起上次结果
         document.getElementById('insuranceForm').addEventListener('change', function () {
             const resultSection = document.getElementById('resultSection');
             if (resultSection.style.display === 'block') {
                 resultSection.style.display = 'none';
             }
-            renderTuanRef(document.getElementById('insuranceCompany').value);
         });
 
         document.getElementById('insuranceCompany').addEventListener('change', function () {
@@ -1560,7 +1551,6 @@
             // 默认投保公司为华海，城市为商丘
             const defaultCompany = availableCompanies.indexOf('华海') >= 0 ? '华海' : (availableCompanies[0] || '');
             companySelect.value = defaultCompany;
-            renderTuanRef(defaultCompany);
             if (!defaultCompany) return;
 
             const cities = getAvailableCities(defaultCompany);
@@ -1723,9 +1713,6 @@
                 premiumNote.style.display = 'none';
             }
 
-            // 出结果后收起团单号参考，避免与查询结果同屏重复
-            document.getElementById('tuanRef').style.display = 'none';
-
             const resultSection = document.getElementById('resultSection');
             resultSection.style.display = 'block';
             resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1847,54 +1834,129 @@
             return { rate: node };
         }
 
-        // 华海团单号数据：普通货车(旧车适用，许昌营运货车含新车) + 最新团单号
-        // 平顶山/洛阳/商丘按最新团单号执行，原普通货车团单号停用
-        // 注：最新团单号不再单独成列，仅用于查询备注与平顶山/洛阳/商丘两列兜底
-        const HUAHAI_TUAN_DATA = {
-            byType: {
-                '非营运货车': { '郑州': '2026104100011', '安阳': '2026104100013', '鹤壁': '2026104100013', '开封': '2026104100016', '焦作': '2026104100014', '新乡': '2026104100015', '许昌': '2026104100012' },
-                '营运货车': { '郑州': '2026104100011', '安阳': '2026104100013', '鹤壁': '2026104100013', '开封': '2026104100016', '焦作': '2026104100014', '新乡': '2026104100015', '许昌': '2026104100012' }
-            },
-            tmpTruck: { '平顶山': '2026104100012', '洛阳': '2026104100017', '商丘': '2026104100018' }
-        };
+        // 华海 2027-01-01 政策备注：分档/三方/三责条件、货车吨位与禁保、分区非车加费
+        function buildHuahaiNote(city, vehicleType, businessType, insuranceType, isTransfer) {
+            const effBiz = isTransfer === '是' ? '过户' : businessType;
+            const isNE = vehicleType === '非营运客车 | 新能源';
+            const isSchool = vehicleType === '校车';
+            const isBus = vehicleType === '非营运客车' || isNE || isSchool;
+            const isF1 = vehicleType === '非营运货车';
+            const isF2 = vehicleType === '营运货车';
+            const isTruck = isF1 || isF2;
+            const seg = [];
 
-        // 渲染华海团单号参考表（选择华海时展示在查询条件下方）
-        function renderTuanRef(company) {
-            const panel = document.getElementById('tuanRef');
-            if (company !== '华海') {
-                panel.style.display = 'none';
-                return;
+            seg.push('价税分离，全省禁保LSQM');
+
+            if (isBus) {
+                if (!isNE && !isSchool) {
+                    seg.push('9座以下、车龄≥1年；商业三者≥200万（分档标注150万的从其要求）；车价30万以内高端车、进口车均可承保；禁保假单交');
+                } else {
+                    seg.push('商业三者≥200万；车价30万以内高端车、进口车均可承保；禁保假单交');
+                }
+            } else if (isF1) {
+                seg.push('仅限0-1吨非营业货车（车龄≥1年旧车），交商联保、单商；禁保假单交，禁保厢式货车、自卸车、冷藏车、三轮车');
+            } else if (isF2) {
+                seg.push('仅限0-2吨营运货车（车龄≥1年旧车），交商联保、单商；禁保假单交，禁保厢式货车、自卸车、冷藏车、三轮车');
             }
-            const cities = ['郑州', '南阳', '新乡', '洛阳', '安阳', '鹤壁', '开封', '商丘', '平顶山', '许昌', '济源', '焦作'];
-            const nf = HUAHAI_TUAN_DATA.byType['非营运货车'];
-            const yy = HUAHAI_TUAN_DATA.byType['营运货车'];
-            const tmp = HUAHAI_TUAN_DATA.tmpTruck;
-            const rows = cities.map(function (c) {
-                const latest = tmp[c];
-                const t = function (v) { return v ? '<td class="tuan-no">' + v + '</td>' : '<td class="tuan-none">—</td>'; };
-                return '<tr><td>' + c + '</td>' + t(nf[c] || latest) + t(yy[c] || latest) + '</tr>';
-            }).join('');
-            document.getElementById('tuanRefTitle').textContent = '华海团单号参考（12.24政策）';
-            document.getElementById('tuanRefBody').innerHTML =
-                '<div class="tuan-table-wrap"><table class="tuan-table">' +
-                    '<thead><tr><th>城市</th><th>非营运货车</th><th>营运货车</th></tr></thead>' +
-                    '<tbody>' + rows + '</tbody>' +
-                '</table></div>' +
-                '<div class="tuan-note"><span class="note-label">说明：</span>' +
-                    '<ul class="note-list">' +
-                        '<li>平顶山 / 洛阳 / 商丘：按最新团单号执行，原普通货车团单号已停用</li>' +
-                        '<li>其余城市：普通货车团单号仅适用旧车（转保 / 续保）</li>' +
-                        '<li>许昌：营运货车团单号含新车</li>' +
-                        '<li>南阳 / 济源：无团单号</li>' +
-                    '</ul>' +
-                '</div>';
-            panel.style.display = 'block';
+
+            // 普通客车分城市、分业务承保条件
+            if (isBus && !isNE && !isSchool) {
+                const old1518 = '1-15档无返回，续保16-18档且三方一致，其他禁保';
+                const BUS_COND = {
+                    '郑州': { '转保': '车慧达1-18档及无返回，其他禁保', '续保': '车慧达0-18档及无返回，其他禁保', '过户': '燃油过户旧车，1-15档无返回，其他禁保' },
+                    '新乡': { '转保': old1518, '续保': old1518, '新车': '1-15档无返回，其他禁保' },
+                    '洛阳': { '转保': old1518, '续保': old1518, '新车': '新车禁保' },
+                    '焦作': { '转保': '车慧达1-18档及无返回，不区分含损，三者≥150万', '续保': '车慧达1-18档及无返回，不区分含损，三者≥150万', '新车': '新车禁保' },
+                    '安阳': { '转保': '1-16档及无返回，续保17-18档且三方一致，不区分含车损，三者≥150万', '续保': '1-16档及无返回，续保17-18档且三方一致，不区分含车损，三者≥150万', '新车': '不区分含车损，三者≥150万' },
+                    '鹤壁': { '转保': '1-15档及无返回，续保16-18档且三方一致，不区分含车损，三者≥150万', '续保': '1-15档及无返回，续保16-18档且三方一致，不区分含车损，三者≥150万' },
+                    '开封': { '转保': '0-15档无返回，续保16-18档且三方一致，其他禁保；不区分含车损，三者≥150万', '续保': '0-15档无返回，续保16-18档且三方一致，其他禁保；不区分含车损，三者≥150万' },
+                    '商丘': { '转保': '1-15档（含空档），三者≥150万', '续保': '1-15档（含空档），三者≥150万', '新车': '新车禁保' },
+                    '平顶山': { '转保': '1-15档（含空档），三者≥150万', '续保': '1-15档（含空档），三者≥150万', '新车': '新车禁保' },
+                    '许昌': { '转保': old1518, '续保': old1518, '新车': '新车禁保' }
+                };
+                const cond = BUS_COND[city] && BUS_COND[city][effBiz];
+                if (cond) seg.push(cond);
+            }
+
+            if (isNE && ['新乡', '焦作', '安阳', '许昌'].indexOf(city) >= 0) {
+                seg.push('新能源旧车仅限交三');
+            }
+            if (isSchool && city === '安阳') {
+                seg.push('车主名称含“小学、幼儿园、校车”');
+            }
+            if (isBus && effBiz === '过户' && city === '焦作') {
+                seg.push('过户车仅限交三');
+            }
+
+            // 货车分城市条件与统一过户规则
+            if (isTruck) {
+                if (city === '郑州') {
+                    seg.push('投保人、被保险人、车主三方不一致，费用减3个点');
+                }
+                if (isF1 && city === '开封') {
+                    if (effBiz === '新车') seg.push('新车禁保单交，须交商同保');
+                    if (effBiz === '转保' || effBiz === '续保') seg.push('车慧达1-5档');
+                }
+                if (isF1 && city === '新乡' && effBiz === '新车') {
+                    seg.push('新乡及未上牌新车');
+                }
+                if (isF2 && city === '许昌' && effBiz === '新车') {
+                    seg.push('许昌及未上牌新车');
+                }
+                if (city === '洛阳' && effBiz === '新车') {
+                    seg.push('新车禁保');
+                }
+                if (isF2 && (city === '商丘' || city === '平顶山') && effBiz === '新车') {
+                    seg.push('新车禁保');
+                }
+                if (isF2 && city === '洛阳' && (effBiz === '转保' || effBiz === '续保')) {
+                    seg.push('无返回以外情况及1-5档：联保交强12%（续保13%），其余同无返回档');
+                }
+                if (effBiz === '过户') {
+                    seg.push('过户车仅可出单交，交商禁保；禁保豫J');
+                }
+            }
+
+            // 非车险、驾乘与分区加费
+            seg.push('非车险：50元档30分、50元以上45分；营运货车380/580/880元档20分');
+            if (city === '安阳') {
+                seg.push('驾乘费用30分，营运货车非车20分');
+            }
+            if (city === '商丘' || city === '平顶山') {
+                if (isNE) {
+                    seg.push('新能源客车加128非车');
+                } else if (isBus) {
+                    seg.push('单交加50非车；客车双保不含损加50非车、含损加128非车');
+                } else if (isF1) {
+                    seg.push('单交加50非车；非营业货车共保加128非车');
+                } else if (isF2) {
+                    seg.push('单交加50非车；营运货车共保加100非车');
+                }
+            }
+            if (city === '安阳' || city === '鹤壁') {
+                if (isNE) {
+                    seg.push('新能源客车加100非车');
+                } else if (isBus) {
+                    seg.push(effBiz === '过户' ? '客车过户加100非车' : '客车加50非车');
+                } else if (isF1) {
+                    seg.push('非营运货车单交加50非车、双保加128非车');
+                } else if (isF2) {
+                    seg.push('营运货车加100非车');
+                }
+            }
+            if (city === '新乡' && isBus) {
+                seg.push('客车加50非车，其余车型自愿');
+            }
+
+            return seg.join('；');
         }
 
         function getRateInfo(company, city, businessType, insuranceType, vehicleType, isTransfer, hasCarAccident, isPremiumVehicle, hasPersonnel, underwritingCondition, rideInsurance) {
 
             let note = '';
-            if (company === '国任') {
+            if (company === '华海') {
+                note = buildHuahaiNote(city, vehicleType, businessType, insuranceType, isTransfer);
+            } else if (company === '国任') {
                 note = '驾乘险30分；含损：转保20%+24%、续保22%+26%';
             } else if (company === '锦泰') {
                 if (vehicleType === '特种车') {
@@ -1973,50 +2035,6 @@
                 note = '非车险费用：50元以下30%，50元以上45%';
             } else {
                 note = '非车险费用：50元以下30%，50元以上45%';
-            }
-
-            // 华海郑州货车（豫AV）三方不一致扣减，客车不适用
-            if (company === '华海' && city === '郑州' && vehicleType.indexOf('货车') !== -1) {
-                note += '；特别注意：投保人被保险人车主三方不一致，费率扣减3%';
-            }
-
-            // 华海安阳非车费率：仅营运/非营运货车覆盖默认的"非车险费用"，客车不变
-            if (company === '华海' && city === '安阳' && vehicleType.indexOf('货车') !== -1) {
-                note = note.replace('非车险费用：50元以下30%，50元以上45%', '驾乘费率30%，家财费率20%');
-                note = note.replace('50元以下30%，50元以上45%', '驾乘费率30%，家财费率20%');
-            }
-            if (company === '华海') {
-                note += '；全省禁保LSQM';
-                // 非营客车旧车（转保/续保）2027年起保加点：新乡/安阳/开封/许昌+2，商丘交强、商业+3（单交强不显示）
-                if (vehicleType === '非营运客车' && (businessType === '转保' || businessType === '续保')) {
-                    const huahai27Add2 = ['新乡', '安阳', '开封', '许昌'];
-                    if (huahai27Add2.indexOf(city) >= 0) {
-                        note += '；2027年起保旧车：费率+2分';
-                    } else if (city === '商丘' && insuranceType !== '单交强') {
-                        note += '；2027年起保旧车：交强、商业费率+3分';
-                    }
-                }
-                if (city === '鹤壁' && vehicleType === '非营运货车') {
-                    note += '；豫F双排座货车：单交同豫F旧车，交商共保20%+21%';
-                }
-                const huahai2027TruckCities = ['安阳', '鹤壁', '焦作', '济源'];
-                if (huahai2027TruckCities.indexOf(city) >= 0 && vehicleType.indexOf('货车') !== -1 && businessType === '新车') {
-                    note += (city === '鹤壁' ? '；新车仅支持交商共保，单交、单商均禁保' : '；新车禁保单交');
-                }
-                // 团单号：0-1吨非营运货车 / 0-2吨营运货车，旧车适用（许昌营运货车含新车）
-                const huahaiTuanMap = HUAHAI_TUAN_DATA.byType[vehicleType];
-                if (huahaiTuanMap) {
-                    const huahaiTuanNo = huahaiTuanMap[city];
-                    const huahaiIsOldCar = businessType === '转保' || businessType === '续保';
-                    const huahaiXuchangNewTruck = city === '许昌' && vehicleType === '营运货车' && businessType === '新车';
-                    if (huahaiTuanNo && (huahaiIsOldCar || huahaiXuchangNewTruck)) {
-                        note += '；团单号：' + huahaiTuanNo;
-                    }
-                }
-                // 最新团单号（平顶山/洛阳/商丘按临时货车团单号执行，原普通货车团单号停用）
-                if (vehicleType.indexOf('货车') !== -1 && HUAHAI_TUAN_DATA.tmpTruck[city]) {
-                    note += '；团单号：' + HUAHAI_TUAN_DATA.tmpTruck[city];
-                }
             }
 
             // 恒邦备注
@@ -2147,23 +2165,11 @@
             document.querySelectorAll('.field-error').forEach(function (e) { e.remove(); });
             document.querySelectorAll('select.invalid').forEach(function (s) { s.classList.remove('invalid'); });
             document.getElementById('resultSection').style.display = 'none';
-            renderTuanRef('华海');
         });
 
         document.getElementById('copyRate').addEventListener('click', function () {
             const text = document.getElementById('resultRate').textContent.trim();
             if (text) copyText(text, this);
-        });
-
-        document.getElementById('copyTuan').addEventListener('click', function () {
-            const rows = Array.prototype.slice.call(document.querySelectorAll('#tuanRefBody tbody tr'));
-            const lines = rows.map(function (tr) {
-                const td = Array.prototype.slice.call(tr.querySelectorAll('td')).map(function (x) { return x.textContent.trim(); });
-                const city = td[0], nf = td[1], yy = td[2];
-                if (nf === '—' && yy === '—') return null;
-                return city + ' 非营' + (nf === '—' ? '无' : nf) + ' 营运' + (yy === '—' ? '无' : yy);
-            }).filter(Boolean);
-            if (lines.length) copyText(lines.join('\n'), this);
         });
 
         // 以下初始化依赖 rates，必须在 rates 声明之后执行
