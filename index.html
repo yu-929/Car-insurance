@@ -973,7 +973,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                 </svg>
             </button>
-            <span class="nav-updated" id="lastUpdated">最后更新：2027-01-01 07:54</span>
+            <span class="nav-updated" id="lastUpdated">最后更新：2027-01-01 08:25</span>
         </div>
     </nav>
 
@@ -1138,7 +1138,7 @@
         <p>© 2026 小钱Car-insurance查询</p>
     </footer>
 
-    <script src="rates.js?v=20270101-6"></script>
+    <script src="rates.js?v=20270101-7"></script>
     <script>
         // 明亮 / 暗黑模式切换；主题已在 <head> 内提前应用，这里只负责绑定交互与持久化
         (function () {
@@ -1804,6 +1804,11 @@
                 if (isTransfer === '是' && vehicleType === '非营运客车 | 新能源') {
                     ban = '禁保';
                 }
+            } else if (company === '利宝') {
+                // 利宝新能源旧车（转/续）仅限郑州（豫AV）；新能源新车不限城市
+                if (vehicleType === '非营运客车 | 新能源' && city !== '郑州' && businessType !== '新车') {
+                    ban = '禁保';
+                }
             }
 
             return { path: path, ban: ban };
@@ -2085,7 +2090,12 @@
             if (company === '利宝') {
                 note = '费用价税分离；驾乘险45分';
                 if (vehicleType === '非营运客车 | 新能源') {
-                    note += '；新能源客车须含车损联保，单交强禁保；新车含损联保及单商业：交商 9+9、单商 9；旧车（豫AV）交商联保业务 9+9';
+                    note += '；新能源客车须含车损联保，单交强禁保；新车不限城市，含损联保及单商业：交商 9+9、单商 9';
+                    if (businessType !== '新车') {
+                        note += city === '郑州'
+                            ? '；旧车仅限豫AV，交商联保业务 9+9'
+                            : '；新能源旧车仅限郑州（豫AV）承保';
+                    }
                 } else if (businessType === '新车') {
                     note += '；新车含损联保及单商业：交商 5+13、单商 13；单交强禁保';
                 } else {
